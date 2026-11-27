@@ -6,7 +6,10 @@ namespace App\Http\Controllers;
 
 use App\Facades\Auth;
 use App\Facades\Mail;
+use App\Models\Article;
 use App\Models\AuditLog;
+use App\Models\Category;
+use App\Models\Message;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\MaintenanceBase;
@@ -23,12 +26,20 @@ final class AdminController
     public function dashboard(): Response
     {
         $users = User::all();
+        $check = $this->maintenance->check();
 
         return view('admin.dashboard', [
-            'title' => 'Administration',
+            'title' => 'Tableau de bord',
+            'latestMessages' => Message::latest(4),
+            'latestArticles' => array_slice(Article::search(null, '', 'recent', false), 0, 5),
+            'databaseSize' => $this->maintenance->state()['size'],
+            'databaseHealthy' => $check['integrity'] === [] && $check['foreignKeys'] === [],
             'userCount' => count($users),
             'adminCount' => count(array_filter($users, fn (array $user) => $user['role'] === 'admin')),
             'mailTransport' => Mail::transport(),
+            'availableArticles' => Article::countAvailable(),
+            'categoryCount' => Category::count(),
+            'unreadMessages' => Message::unreadCount(),
             'maintenance' => Setting::get('maintenance') === '1',
         ]);
     }
@@ -63,16 +74,6 @@ final class AdminController
                 'hasPassword' => (Setting::get('smtp_password') ?? '') !== '',
             ],
             'adminEmail' => Auth::user()['email'],
-        ]);
-    }
-
-    public function maintenance(): Response
-    {
-        return view('admin.maintenance', [
-            'title' => 'Maintenance',
-            'enabled' => Setting::get('maintenance') === '1',
-            'message' => Setting::get('maintenance_message') ?? '',
-            'databaseSize' => $this->maintenance->state()['size'],
         ]);
     }
 
@@ -187,33 +188,5 @@ final class AdminController
         AuditLog::record($admin['id'], 'smtp_updated', $host === '' ? 'désactivé' : "{$username} @ {$host}:{$port}");
 
         json(['redirect' => '/admin/emails']);
-    }
-
-    // Purge de storage/tmp : la base SQLite (storage/database) n'est jamais touchée.
-    public function purgeTmp(): Response
-    {
-        $deleted = $this->maintenance->purgeTmp();
-        AuditLog::record(Auth::id(), 'tmp_purged', "{$deleted} fichiers");
-
-        $_SESSION['flash'] = ['form' => '/admin/maintenance/purge', 'message' => "storage/tmp vidé : {$deleted} fichier(s) supprimé(s). La base de données est intacte."];
-        json(['redirect' => '/admin/maintenance']);
-    }
-
-    public function updateMaintenance(): Response
-    {
-        $admin = Auth::user();
-        $data = $this->request->input();
-        $enabled = (string) ($data['enabled'] ?? '0') === '1';
-        $message = trim((string) ($data['message'] ?? ''));
-
-        if (mb_strlen($message) > 255) {
-            json(['error' => 'Le message doit faire 255 caractères maximum.'], 422);
-        }
-
-        Setting::set('maintenance', $enabled ? '1' : '0');
-        Setting::set('maintenance_message', $message);
-        AuditLog::record($admin['id'], $enabled ? 'maintenance_enabled' : 'maintenance_disabled');
-
-        json(['redirect' => '/admin/maintenance']);
     }
 }

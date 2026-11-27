@@ -20,6 +20,23 @@ final class LoginAttempt
         DB::connection()->prepare('DELETE FROM login_attempts WHERE email_hash = ?')->execute([hash('sha256', $email)]);
     }
 
+    // Journal du module Maintenance : derniers échecs (l'adresse n'existe qu'en empreinte, jamais en clair).
+    public static function latest(int $count): array
+    {
+        $statement = DB::connection()->prepare('SELECT * FROM login_attempts ORDER BY id DESC LIMIT ?');
+        $statement->execute([$count]);
+
+        return $statement->fetchAll();
+    }
+
+    public static function countSince(int $seconds): int
+    {
+        $statement = DB::connection()->prepare('SELECT COUNT(*) FROM login_attempts WHERE created_at > ?');
+        $statement->execute([date('Y-m-d H:i:s', time() - $seconds)]);
+
+        return (int) $statement->fetchColumn();
+    }
+
     // Secondes à attendre avant une nouvelle tentative (0 si elle est permise).
     public static function secondsToWait(string $email, string $ipAddress): int
     {

@@ -135,6 +135,13 @@ function json(array $data, int $status = 200): never
     throw new HttpResponseException(Response::json($data, $status));
 }
 
+// Après une action du panel : la page de destination affiche le message de succès (vert), une seule fois.
+function redirectWithMessage(string $path, string $message): never
+{
+    $_SESSION['flash'] = ['form' => $path, 'message' => $message];
+    json(['redirect' => $path]);
+}
+
 function redirect(string $path, int $status = 302): never
 {
     throw new HttpResponseException(Response::redirect(url($path), $status));

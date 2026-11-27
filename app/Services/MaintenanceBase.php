@@ -94,4 +94,117 @@ final class MaintenanceBase
 
         return $deleted;
     }
+
+    // Nombre de fichiers que la purge supprimerait (affiché sur le bouton).
+    public function tmpFileCount(): int
+    {
+        $folder = config('maintenance.tmp_path');
+
+        if (!is_dir($folder)) {
+            return 0;
+        }
+
+        $count = 0;
+
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($folder, FilesystemIterator::SKIP_DOTS)) as $entry) {
+            $count += $entry->getFilename() === '.gitkeep' ? 0 : 1;
+        }
+
+        return $count;
+    }
+
+    // État du serveur : versions, extensions, limites, dossiers accessibles en écriture, espace disque.
+    // Chaque ligne : [libellé, valeur, true (vert) | false (rouge) | null (simple information)].
+    public function system(): array
+    {
+        $writable = fn (string $path) => is_dir($path) && is_writable($path);
+        $storage = app()->basePath('storage');
+        $images = app()->basePath('public/assets/img/articles');
+
+        return [
+            'PHP' => [
+                ['Version', PHP_VERSION, version_compare(PHP_VERSION, '8.3', '>=')],
+                ['Interface', PHP_SAPI, null],
+                ['Système', PHP_OS_FAMILY, null],
+                ['Fuseau horaire', date_default_timezone_get() . ' · ' . date('d/m/Y H:i:s'), date_default_timezone_get() === 'Europe/Paris'],
+                ['Mémoire maximale', ini_get('memory_limit'), null],
+                ['Envoi de fichier maximal', ini_get('upload_max_filesize') . ' (formulaire : ' . ini_get('post_max_size') . ')', null],
+            ],
+            'Extensions' => array_map(
+                fn (string $extension) => [$extension, extension_loaded($extension) ? 'chargée' : 'absente', extension_loaded($extension)],
+                ['pdo_sqlite', 'fileinfo', 'openssl', 'mbstring', 'curl']
+            ),
+            'Base de données' => [
+                ['SQLite', (string) DB::connection()->query('SELECT sqlite_version()')->fetchColumn(), null],
+                ['Heure de SQLite (localtime)', (string) DB::connection()->query("SELECT datetime('now', 'localtime')")->fetchColumn(), null],
+                ['Clés étrangères', DB::connection()->query('PRAGMA foreign_keys')->fetchColumn() ? 'activées' : 'désactivées', (bool) DB::connection()->query('PRAGMA foreign_keys')->fetchColumn()],
+                ['Taille', humanSize($this->state()['size']), null],
+            ],
+            'Dossiers (écriture)' => [
+                ['storage/database', $writable("{$storage}/database") ? 'accessible' : 'refusée', $writable("{$storage}/database")],
+                ['storage/logs', $writable("{$storage}/logs") ? 'accessible' : 'refusée', $writable("{$storage}/logs")],
+                ['storage/tmp', $writable("{$storage}/tmp") ? 'accessible' : 'refusée', $writable("{$storage}/tmp")],
+                ['storage/backups', $writable("{$storage}/backups") ? 'accessible' : 'refusée', $writable("{$storage}/backups")],
+                ['public/assets/img/articles', $writable($images) ? 'accessible' : 'refusée', $writable($images)],
+                ['Espace disque libre', humanSize((int) disk_free_space($storage)), disk_free_space($storage) > 100 * 1024 * 1024],
+            ],
+        ];
+    }
+
+    // Dernières lignes du journal du site (storage/logs), du plus récent au plus ancien.
+    public function logTail(int $lines): array
+    {
+        $files = glob(app()->basePath('storage/logs/' . (config('app.env') === 'test' ? 'test' : 'app') . '-*.log')) ?: [];
+        rsort($files);
+
+        if ($files === []) {
+            return ['file' => null, 'lines' => []];
+        }
+
+        $content = file($files[0], FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
+
+        return ['file' => basename($files[0]), 'lines' => array_reverse(array_slice($content, -$lines))];
+    }
+
+    // Copie cohérente de la base (VACUUM INTO) dans storage/backups, hors du dossier purgé ; renvoie le nom du fichier.
+    public function createBackup(): string
+    {
+        $folder = $this->backupFolder();
+
+        if (!is_dir($folder)) {
+            mkdir($folder, 0775, true);
+        }
+
+        $name = 'sauvegarde-' . date('Ymd-His') . '.sqlite';
+        DB::connection()->prepare('VACUUM INTO ?')->execute(["{$folder}/{$name}"]);
+
+        return $name;
+    }
+
+    public function backups(): array
+    {
+        $backups = [];
+
+        foreach (glob($this->backupFolder() . '/sauvegarde-*.sqlite') ?: [] as $file) {
+            $backups[] = ['id' => basename($file, '.sqlite'), 'name' => basename($file), 'size' => (int) filesize($file), 'date' => filemtime($file)];
+        }
+
+        usort($backups, fn (array $a, array $b) => $b['date'] <=> $a['date']);
+
+        return $backups;
+    }
+
+    // Chemin d'une sauvegarde à partir de son identifiant (nom sans .sqlite, utilisé dans les URL) ;
+    // null si l'identifiant n'a pas la forme attendue (pas de « ../ » possible) ou si le fichier n'existe pas.
+    public function backupPath(string $id): ?string
+    {
+        $path = $this->backupFolder() . "/{$id}.sqlite";
+
+        return preg_match('/^sauvegarde-\d{8}-\d{6}$/', $id) === 1 && is_file($path) ? $path : null;
+    }
+
+    private function backupFolder(): string
+    {
+        return config('maintenance.backup_path');
+    }
 }

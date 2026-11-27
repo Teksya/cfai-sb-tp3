@@ -17,7 +17,7 @@ function knownCode(string $email, string $purpose): string
 
 function auditActions(int $userId): array
 {
-    $statement = DB::connection()->prepare('SELECT action FROM audit_logs WHERE user_id = ? ORDER BY id');
+    $statement = DB::connection()->prepare("SELECT action FROM audit_logs WHERE user_id = ? AND action != 'login' ORDER BY id");
     $statement->execute([$userId]);
 
     return $statement->fetchAll(PDO::FETCH_COLUMN);

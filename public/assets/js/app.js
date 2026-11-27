@@ -20,10 +20,14 @@ document.querySelectorAll('[data-api-form]').forEach((form) => {
         success?.classList.add('hidden');
 
         try {
+            // Un formulaire avec fichier part tel quel (multipart) : le navigateur ajoute lui-même l'en-tête et la frontière.
+            const multipart = form.enctype === 'multipart/form-data';
             const response = await fetch(form.action, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-Token': csrfToken },
-                body: JSON.stringify(Object.fromEntries(new FormData(form))),
+                headers: multipart
+                    ? { Accept: 'application/json', 'X-CSRF-Token': csrfToken }
+                    : { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-Token': csrfToken },
+                body: multipart ? new FormData(form) : JSON.stringify(Object.fromEntries(new FormData(form))),
             });
             const body = await response.json();
 

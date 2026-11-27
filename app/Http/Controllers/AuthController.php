@@ -134,6 +134,7 @@ final class AuthController
         }
 
         Auth::login($user);
+        AuditLog::record($user['id'], 'login');
 
         json(['redirect' => $this->homeFor($user)]);
     }
@@ -160,6 +161,7 @@ final class AuthController
         }
 
         Auth::login($user);
+        AuditLog::record($user['id'], 'login');
 
         json(['redirect' => $this->homeFor($user)]);
     }

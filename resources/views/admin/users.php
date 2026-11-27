@@ -1,8 +1,6 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
-@section('content')
-<?php $active = 'users'; ?>
-@include('partials.admin-nav')
+@section('admin')
 
 <section class="px-4 py-8 sm:px-8">
     <div class="card overflow-x-auto">

@@ -95,6 +95,21 @@ final class Browser
         return $this->send($path, ['Content-Type: application/x-www-form-urlencoded', "Referer: {$referer}"]);
     }
 
+    // Formulaire avec fichier envoyé par app.js : multipart, réponse en JSON. $files : champ => chemin du fichier.
+    public function multipart(string $path, array $data = [], array $files = []): array
+    {
+        $csrf = $this->csrfToken();
+        $fields = $data + ['csrf' => $csrf];
+
+        foreach ($files as $name => $file) {
+            $fields[$name] = new CURLFile($file);
+        }
+
+        curl_setopt($this->curl, CURLOPT_POSTFIELDS, $fields);
+
+        return $this->send($path, ['Accept: application/json', "X-CSRF-Token: {$csrf}"]);
+    }
+
     // Comme un navigateur : le jeton vient de la dernière page reçue, à défaut de l'accueil.
     private function csrfToken(): string
     {

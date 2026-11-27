@@ -1,8 +1,6 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
-@section('content')
-<?php $active = 'password'; ?>
-@include('partials.admin-nav')
+@section('admin')
 
 <section class="px-4 py-8 sm:px-8">
     <div class="card max-w-xl p-6 sm:p-8">

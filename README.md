@@ -8,9 +8,7 @@ Bienvenue sur le dépôt de **L'Atelier du Gier**, le site vitrine d'une ébéni
 | http://localhost/cfai-tp3/ | Le site en local, avec WampServer |
 | [AGENTS.md](AGENTS.md) | Les règles du projet : KISS, sécurité, architecture MVC, exigences du TP 3 |
 | [database/](database/) | Les migrations de la base (schéma de l'énoncé : `categories`, `articles`, `messages`) et les données d'essai : 4 catégories, 5 articles (`seed.sql`) |
-| [DOCUMENTATION.md](DOCUMENTATION.md) | La documentation technique du TP 2bis (historique) |
-| [TODO_LIST.md](TODO_LIST.md) | Le plan d'améliorations du TP 2bis (historique) |
-| [PROMPTS.md](PROMPTS.md) | Les consignes données à l'agent IA (TP 2bis) |
+| [CONTROLE.md](CONTROLE.md) | La liste de contrôle avant de rendre, point par point |
 
 ### 📚 Concept du projet
 
@@ -32,11 +30,18 @@ L'atelier fabrique et présente des meubles, des luminaires et des objets en boi
 - **Contact** : nom, e-mail, message, enregistrés dans la base (table `messages`), avec un retour vert en cas de succès et rouge en cas d'erreur.
 - **Compte et connexion** : inscription, code par e-mail à 6 chiffres, mot de passe oublié, double authentification, profil. Connexion freinée après 5 échecs sur un compte ou 20 depuis une même IP.
 - **E-mails** par le serveur SMTP Stalwart, réglé dans le panel.
-- **Panel admin** (`/admin`, comptes au rôle `admin`) avec cinq modules :
+- **Panel admin** (`/admin`, comptes au rôle `admin`) : menu latéral par thème, tableau de bord (articles disponibles, catégories, messages non lus, messages à traiter, derniers articles, état du système, actions rapides) et ces modules :
+  - **Articles** : CRUD complet. Liste avec image, catégorie (jointure), prix, disponibilité, total, recherche et filtre ; création et modification (formulaire validé, image JPEG / PNG / WebP envoyée et hébergée par le site, modèle 3D) ; bascule disponible / indisponible en un clic ; suppression après confirmation ;
+  - **Catégories** (bonus) : création, renommage, suppression refusée si un article l'utilise ;
+  - **Messages** : messages du formulaire de contact avec le nombre de non lus, lecture (qui marque comme lu), suppression après confirmation ;
   - **Utilisateurs** : liste des comptes, passage admin / utilisateur, suppression ;
   - **Mot de passe** : définir un nouveau mot de passe pour un utilisateur ;
   - **E-mails** : configuration du serveur SMTP (le mot de passe n'est jamais réaffiché) et e-mail de test ;
-  - **Maintenance** : fermer le site aux visiteurs avec un message (connexion et administrateurs restent ouverts) et **purger `storage/tmp`** sans jamais toucher la base SQLite ;
+  - **Maintenance** : mode maintenance (page d'attente avec message, connexion et administrateurs restent ouverts) et outils :
+    - **Système** : versions de PHP et SQLite, extensions, fuseau horaire, dossiers accessibles en écriture, espace disque ;
+    - **Journaux** : connexions réussies et actions sensibles, échecs de connexion (adresse en empreinte), journal du site ;
+    - **Sauvegarde** : copie de la base (`VACUUM INTO`) dans `storage/backups`, téléchargement et suppression ;
+    - **Purger `storage/tmp`** avec le nombre de fichiers concernés, sans jamais toucher la base ni les sauvegardes ;
   - **Base de données** : taille du fichier, tables et nombre de lignes, contrôle d'intégrité (`PRAGMA integrity_check`) et des clés étrangères (`PRAGMA foreign_key_check`) avec les erreurs en rouge, et bouton « Optimiser la base » (`VACUUM` + `ANALYZE`) suivi d'un message vert.
 
   Chaque action est inscrite dans le journal d'audit.
@@ -61,7 +66,6 @@ La visite 3D de l'accueil, au fil du défilement : rabotage, assemblage, puis la
 
 ### 🔍 Jusqu'où va le projet
 
-- Le panel ne gère pas encore les articles ni les messages de contact (prochaine étape du TP 3).
 - Le premier administrateur se crée dans la base : `UPDATE users SET role = 'admin' WHERE email = '…';`.
 - On ne peut pas encore changer d'adresse e-mail.
 
@@ -173,6 +177,7 @@ Le site suit le modèle **MVC** d'un framework « maison » inspiré de Laravel,
 | Anti-brute-force | `app/Models/LoginAttempt.php` et `config/rate.php` |
 | Profil, mot de passe, double authentification | `app/Http/Controllers/ProfileController.php` |
 | Panel : utilisateurs, mot de passe, e-mails, maintenance | `app/Http/Controllers/AdminController.php`, vues dans `resources/views/admin/` |
+| Modules Articles, Catégories, Messages | `app/Http/Controllers/Admin{Article,Category,Message}Controller.php`, `app/Services/ImageStore.php`, vues dans `resources/views/admin/` |
 | Module Base de données, purge de storage/tmp | `app/Http/Controllers/DatabaseController.php`, `app/Services/MaintenanceBase.php`, `config/maintenance.php` |
 | Mode maintenance | `app/Http/Middleware/CheckForMaintenance.php` et `config/maintenance.php` |
 | Envoi des e-mails | `app/Services/Mailer.php` |

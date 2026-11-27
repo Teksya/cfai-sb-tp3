@@ -1,8 +1,6 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
-@section('content')
-<?php $active = 'database'; ?>
-@include('partials.admin-nav')
+@section('admin')
 
 <?php $optimizeFlash = flash('/admin/database/optimize'); ?>
 <?php $healthy = $check['integrity'] === [] && $check['foreignKeys'] === []; ?>

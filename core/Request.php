@@ -13,12 +13,13 @@ final class Request
         private readonly array $post,
         private readonly array $server,
         private readonly string $body,
+        private readonly array $files = [],
     ) {
     }
 
     public static function capture(): self
     {
-        return new self($_SERVER['REQUEST_METHOD'] ?? 'GET', $_SERVER['REQUEST_URI'] ?? '/', $_GET, $_POST, $_SERVER, (string) file_get_contents('php://input'));
+        return new self($_SERVER['REQUEST_METHOD'] ?? 'GET', $_SERVER['REQUEST_URI'] ?? '/', $_GET, $_POST, $_SERVER, (string) file_get_contents('php://input'), $_FILES);
     }
 
     public function method(): string
@@ -60,16 +61,24 @@ final class Request
         return array_key_exists($key, $this->query);
     }
 
-    // Corps de la requête : formulaire classique (sans JavaScript) ou JSON envoyé par app.js.
+    // Corps de la requête : formulaire classique ou avec fichier (multipart), sinon JSON envoyé par app.js.
     public function input(): array
     {
-        if ($this->isForm()) {
+        if ($this->isForm() || $this->isMultipart()) {
             return $this->post;
         }
 
         $data = json_decode($this->body, true);
 
         return is_array($data) ? $data : [];
+    }
+
+    // Fichier envoyé par un champ <input type="file"> ; null si aucun fichier n'a été choisi.
+    public function file(string $name): ?array
+    {
+        $file = $this->files[$name] ?? null;
+
+        return is_array($file) && ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE ? $file : null;
     }
 
     public function header(string $name): ?string
@@ -82,9 +91,17 @@ final class Request
         return $this->server['REMOTE_ADDR'] ?? '127.0.0.1';
     }
 
+    // Formulaire envoyé sans JavaScript : la réponse sera une redirection, pas du JSON.
+    // Un formulaire avec fichier envoyé par app.js annonce « Accept: application/json » et reçoit du JSON.
     public function isForm(): bool
     {
-        return str_starts_with($this->server['CONTENT_TYPE'] ?? '', 'application/x-www-form-urlencoded');
+        return str_starts_with($this->server['CONTENT_TYPE'] ?? '', 'application/x-www-form-urlencoded')
+            || ($this->isMultipart() && !str_contains($this->header('Accept') ?? '', 'application/json'));
+    }
+
+    public function isMultipart(): bool
+    {
+        return str_starts_with($this->server['CONTENT_TYPE'] ?? '', 'multipart/form-data');
     }
 
     public function isApi(): bool

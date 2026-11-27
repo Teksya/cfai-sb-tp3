@@ -1,8 +1,6 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
-@section('content')
-<?php $active = 'emails'; ?>
-@include('partials.admin-nav')
+@section('admin')
 
 <section class="grid gap-4 px-4 py-8 sm:px-8 lg:grid-cols-[1.4fr_1fr]">
     <div class="card p-6 sm:p-8">

@@ -15,13 +15,26 @@ final class Article
         'prix-decroissant' => 'a.prix DESC, a.id DESC',
     ];
 
+    // Modèles 3D disponibles (public/assets/js/wood.js), avec leur libellé ; même liste que la contrainte CHECK de la base.
+    public const MODELS = [
+        'table' => 'Table',
+        'chaise' => 'Chaise',
+        'tabouret' => 'Tabouret',
+        'buffet' => 'Buffet',
+        'etagere' => 'Étagère',
+        'lampe' => 'Lampe',
+        'suspension' => 'Suspension',
+        'coupe' => 'Coupe',
+        'planche' => 'Planche',
+    ];
+
     // Le nom de la catégorie vient de la table categories, par jointure.
     private const QUERY = 'SELECT a.*, c.nom AS categorie_nom FROM articles a JOIN categories c ON c.id = a.categorie_id';
 
-    // Articles visibles sur le site : disponibles uniquement, filtrés et triés par la base.
-    public static function search(?int $categoryId, string $query, string $sort): array
+    // Site vitrine : articles disponibles uniquement. Panel : tous les articles ($onlyAvailable = false).
+    public static function search(?int $categoryId, string $query, string $sort, bool $onlyAvailable = true): array
     {
-        $conditions = ['a.disponible = 1'];
+        $conditions = $onlyAvailable ? ['a.disponible = 1'] : ['1 = 1'];
         $parameters = [];
 
         if ($categoryId !== null) {
@@ -58,5 +71,47 @@ final class Article
         $statement->execute([$id]);
 
         return $statement->fetch() ?: null;
+    }
+
+    // Panel : un article quel que soit son état.
+    public static function find(int $id): ?array
+    {
+        $statement = DB::connection()->prepare(self::QUERY . ' WHERE a.id = ?');
+        $statement->execute([$id]);
+
+        return $statement->fetch() ?: null;
+    }
+
+    // $data : nom, categorie_id, description, prix, disponible, image, model (déjà validés par le contrôleur).
+    public static function create(array $data): int
+    {
+        $pdo = DB::connection();
+        $pdo->prepare(
+            'INSERT INTO articles (nom, categorie_id, description, prix, disponible, image, model, date_creation) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+        )->execute([$data['nom'], $data['categorie_id'], $data['description'], $data['prix'], $data['disponible'], $data['image'], $data['model'], date('Y-m-d H:i:s')]);
+
+        return (int) $pdo->lastInsertId();
+    }
+
+    public static function update(int $id, array $data): void
+    {
+        DB::connection()->prepare(
+            'UPDATE articles SET nom = ?, categorie_id = ?, description = ?, prix = ?, disponible = ?, image = ?, model = ? WHERE id = ?'
+        )->execute([$data['nom'], $data['categorie_id'], $data['description'], $data['prix'], $data['disponible'], $data['image'], $data['model'], $id]);
+    }
+
+    public static function toggleAvailability(int $id): void
+    {
+        DB::connection()->prepare('UPDATE articles SET disponible = 1 - disponible WHERE id = ?')->execute([$id]);
+    }
+
+    public static function delete(int $id): void
+    {
+        DB::connection()->prepare('DELETE FROM articles WHERE id = ?')->execute([$id]);
+    }
+
+    public static function countAvailable(): int
+    {
+        return (int) DB::connection()->query('SELECT COUNT(*) FROM articles WHERE disponible = 1')->fetchColumn();
     }
 }

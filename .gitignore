@@ -5,4 +5,8 @@ bin/tailwindcss.exe
 storage/database/*
 storage/logs/*
 storage/tmp/*
+storage/backups/*
 !storage/**/.gitkeep
+
+# Images envoyées depuis le panel (données du site, pas du code).
+public/assets/img/articles/upload-*

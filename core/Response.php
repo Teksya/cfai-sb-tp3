@@ -25,6 +25,16 @@ final class Response
         return new self('', $status, ['Location' => $location]);
     }
 
+    // Fichier à télécharger (sauvegarde) : le navigateur l'enregistre au lieu de l'afficher.
+    public static function download(string $path, string $name): self
+    {
+        return new self((string) file_get_contents($path), 200, [
+            'Content-Type' => 'application/octet-stream',
+            'Content-Disposition' => 'attachment; filename="' . basename($name) . '"',
+            'Content-Length' => (string) filesize($path),
+        ]);
+    }
+
     public function status(): int
     {
         return $this->status;

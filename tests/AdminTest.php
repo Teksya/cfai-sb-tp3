@@ -148,7 +148,7 @@ return [
 
         assertSame(
             ['password_reset_by_admin', 'maintenance_enabled'],
-            DB::connection()->query('SELECT action FROM audit_logs ORDER BY id')->fetchAll(PDO::FETCH_COLUMN)
+            DB::connection()->query("SELECT action FROM audit_logs WHERE action != 'login' ORDER BY id")->fetchAll(PDO::FETCH_COLUMN)
         );
     },
 
@@ -194,5 +194,55 @@ return [
         assertSame(5, (int) DB::connection()->query('SELECT COUNT(*) FROM articles')->fetchColumn(), 'Les données sont intactes.');
         assertTrue(is_file(config('maintenance.tmp_path') . '/.gitkeep'), '.gitkeep garde le dossier dans le dépôt.');
         assertTrue(str_contains($browser->get('/admin/maintenance')['body'], 'La base de données est intacte.'), 'Message de succès attendu.');
+    },
+
+    'le module Maintenance propose Système, Journaux, Sauvegarde et le nombre de fichiers à purger' => function () {
+        file_put_contents(config('maintenance.tmp_path') . '/compte.txt', 'x');
+        $browser = loggedIn(createUser(['role' => 'admin']));
+        $page = $browser->get('/admin/maintenance')['body'];
+
+        foreach (['Système', 'Journaux', 'Sauvegarde', 'Purger storage/tmp ('] as $tool) {
+            assertTrue(str_contains($page, $tool), "Outil « {$tool} » attendu.");
+        }
+
+        $system = $browser->get('/admin/maintenance/system')['body'];
+        assertTrue(str_contains($system, PHP_VERSION) && str_contains($system, 'pdo_sqlite') && str_contains($system, 'Europe/Paris'), 'État du système attendu.');
+    },
+
+    'le journal de connexion trace les connexions réussies et les échecs' => function () {
+        $admin = createUser(['role' => 'admin']);
+        // Un autre compte : une connexion réussie efface les échecs de son propre compte.
+        (new Browser())->json('/api/auth/login', ['email' => 'intrus@example.test', 'password' => 'mauvais']);
+        $logs = loggedIn($admin)->get('/admin/maintenance/logs')['body'];
+
+        assertTrue(str_contains($logs, $admin['email']) && str_contains($logs, '>Connexion<'), 'Connexion réussie attendue dans le journal.');
+        assertTrue(str_contains($logs, '1 sur la dernière heure'), "L'échec de connexion est compté.");
+        assertTrue(!str_contains($logs, 'mauvais'), 'Aucun mot de passe dans le journal.');
+    },
+
+    'une sauvegarde se crée, se télécharge et se supprime, à l\'abri de la purge' => function () {
+        $browser = loggedIn(createUser(['role' => 'admin']));
+        $before = glob(config('maintenance.backup_path') . '/sauvegarde-*.sqlite') ?: [];
+
+        assertSame(['redirect' => '/admin/maintenance/backup'], $browser->json('/api/admin/maintenance/backup')['json']);
+        $created = array_values(array_diff(glob(config('maintenance.backup_path') . '/sauvegarde-*.sqlite') ?: [], $before));
+        assertSame(1, count($created), 'Une sauvegarde de plus attendue.');
+        $name = basename($created[0]);
+        $id = basename($name, '.sqlite');
+        assertTrue(str_contains($browser->get('/admin/maintenance/backup')['body'], "Sauvegarde « {$name} » créée."), 'Succès vert attendu.');
+
+        $download = $browser->get("/admin/maintenance/backup/{$id}/download");
+        assertSame(200, $download['status']);
+        assertTrue(str_starts_with($download['body'], 'SQLite format 3'), 'Le fichier téléchargé est une base SQLite.');
+        assertSame(404, $browser->get('/admin/maintenance/backup/..%2F..%2F.env/download')['status'], 'Aucun fichier hors des sauvegardes.');
+        assertSame(403, loggedIn(createUser())->get("/admin/maintenance/backup/{$id}/download")['status']);
+
+        $browser->json('/api/admin/maintenance/purge');
+        clearstatcache();
+        assertTrue(is_file(config('maintenance.backup_path') . "/{$name}"), 'La purge ne touche pas les sauvegardes.');
+
+        assertSame(['redirect' => '/admin/maintenance/backup'], $browser->json("/api/admin/maintenance/backup/{$id}/delete")['json']);
+        clearstatcache();
+        assertTrue(!is_file(config('maintenance.backup_path') . "/{$name}"), 'Sauvegarde supprimée.');
     },
 ];
