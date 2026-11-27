@@ -2,12 +2,11 @@
 
 declare(strict_types=1);
 
-use App\Migrator;
+use App\Services\Migrator;
 
-require __DIR__ . '/../src/bootstrap.php';
+require __DIR__ . '/../bootstrap/app.php';
 
 $command = $argv[1] ?? 'up';
-$database = config()['db']['name'];
 
 if (!in_array($command, ['up', 'rollback', 'seed', 'fresh'], true)) {
     echo "Usage : migrate [up|rollback|seed|fresh]\n"
@@ -18,11 +17,9 @@ if (!in_array($command, ['up', 'rollback', 'seed', 'fresh'], true)) {
     exit(1);
 }
 
-Migrator::createDatabase();
-
 if ($command === 'fresh') {
     Migrator::dropAll();
-    echo "Tables de {$database} supprimées.", PHP_EOL;
+    echo 'Tables de ', config('database.path'), ' supprimées.', PHP_EOL;
 }
 
 if ($command === 'up' || $command === 'fresh') {

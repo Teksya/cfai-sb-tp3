@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use App\Database;
+use App\Facades\DB;
 
 return [
     "l'accueil s'affiche même avec un catalogue vide" => function () {
-        Database::connection()->exec('DELETE FROM servers');
+        DB::connection()->exec('DELETE FROM servers');
 
         assertSame(200, (new Browser())->get('/')['status']);
     },
@@ -50,7 +50,7 @@ return [
     "la politique de confidentialité cite les sous-traitants et l'unique cookie" => function () {
         $body = (new Browser())->get('/privacy')['body'];
 
-        foreach (['Mailjet', 'Google Fonts', 'PHPSESSID', 'CNIL'] as $mention) {
+        foreach (['Stalwart', 'Google Fonts', 'PHPSESSID', 'CNIL'] as $mention) {
             assertTrue(str_contains($body, $mention), "{$mention} doit figurer dans la politique de confidentialité.");
         }
     },

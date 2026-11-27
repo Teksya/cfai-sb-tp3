@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Database;
+use App\Facades\DB;
 
 function failLogin(Browser $browser, string $email, int $times): void
 {
@@ -26,7 +26,7 @@ return [
         $user = createUser();
         $browser = new Browser();
         failLogin($browser, $user['email'], 5);
-        Database::connection()->exec('UPDATE login_attempts SET created_at = created_at - INTERVAL 61 SECOND');
+        DB::connection()->exec("UPDATE login_attempts SET created_at = datetime(created_at, '-61 seconds')");
         failLogin($browser, $user['email'], 1);
 
         assertSame('Trop de tentatives de connexion. Réessayez dans 2 minutes.', $browser->json('/api/auth/login', ['email' => $user['email'], 'password' => TEST_PASSWORD])['json']['error']);
@@ -36,10 +36,10 @@ return [
         $user = createUser();
         $browser = new Browser();
         failLogin($browser, $user['email'], 5);
-        Database::connection()->exec('UPDATE login_attempts SET created_at = created_at - INTERVAL 61 SECOND');
+        DB::connection()->exec("UPDATE login_attempts SET created_at = datetime(created_at, '-61 seconds')");
 
         assertSame(['redirect' => '/rentals'], $browser->json('/api/auth/login', ['email' => $user['email'], 'password' => TEST_PASSWORD])['json']);
-        assertSame(0, (int) Database::connection()->query('SELECT COUNT(*) FROM login_attempts')->fetchColumn(), 'Une connexion réussie efface les échecs du compte.');
+        assertSame(0, (int) DB::connection()->query('SELECT COUNT(*) FROM login_attempts')->fetchColumn(), 'Une connexion réussie efface les échecs du compte.');
     },
 
     'une adresse inconnue est freinée comme un vrai compte' => function () {
@@ -63,6 +63,6 @@ return [
     "aucune adresse e-mail n'est stockée en clair" => function () {
         failLogin(new Browser(), 'secret@example.test', 1);
 
-        assertSame(hash('sha256', 'secret@example.test'), Database::connection()->query('SELECT email_hash FROM login_attempts')->fetchColumn());
+        assertSame(hash('sha256', 'secret@example.test'), DB::connection()->query('SELECT email_hash FROM login_attempts')->fetchColumn());
     },
 ];

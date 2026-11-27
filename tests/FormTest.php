@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Database;
+use App\Facades\DB;
 use App\Models\User;
 
 return [
@@ -49,10 +49,10 @@ return [
         $browser = loggedIn(createUser());
 
         assertSame('/rentals', $browser->form('/api/rentals', ['server_id' => 1, 'months' => 2], TEST_URL . '/servers/1')['location']);
-        $rentalId = (int) Database::connection()->query('SELECT id FROM rentals')->fetchColumn();
+        $rentalId = (int) DB::connection()->query('SELECT id FROM rentals')->fetchColumn();
 
         assertSame("/rentals/{$rentalId}", $browser->form("/api/rentals/{$rentalId}/cancel", [], TEST_URL . "/rentals/{$rentalId}")['location']);
-        assertSame('cancelled', Database::connection()->query('SELECT status FROM rentals')->fetchColumn());
+        assertSame('cancelled', DB::connection()->query('SELECT status FROM rentals')->fetchColumn());
     },
 
     'la déconnexion fonctionne sans JavaScript' => function () {

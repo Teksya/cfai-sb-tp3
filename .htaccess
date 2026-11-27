@@ -1,0 +1,21 @@
+# Racine du projet servie par Apache (WAMP : C:\wamp64\www\cfai-tp3 → ce dossier).
+# Seul public/ est accessible ; tout le reste (code, configuration, base SQLite, journaux) est refusé.
+
+Options -Indexes
+RewriteEngine On
+
+# HTTPS forcé, sauf sur le poste de développement (WAMP en HTTP).
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:[0-9]+)?$
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+# Fichiers et dossiers sensibles : 403, même si quelqu'un devine leur chemin.
+RewriteRule (^|/)\. - [F]
+RewriteRule ^(app|bin|bootstrap|config|core|database|docs|resources|routes|storage|tests)(/|$) - [F]
+<FilesMatch "\.(sqlite|sqlite-journal|log|env|md|sql|bat|exe|json|yml)$|^helpers\.php$">
+    Require all denied
+</FilesMatch>
+
+# Tout le reste est servi depuis public/ (fichiers existants ou application).
+RewriteCond %{REQUEST_URI} !/public/
+RewriteRule ^(.*)$ public/$1 [L]

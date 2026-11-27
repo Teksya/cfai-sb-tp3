@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-use App\Database;
-use App\Migrator;
+use App\Facades\DB;
+use App\Services\Migrator;
 
 putenv('APP_ENV=test');
 
-require __DIR__ . '/../src/bootstrap.php';
+require __DIR__ . '/../bootstrap/app.php';
 require __DIR__ . '/helpers.php';
 
 const COVERAGE_THRESHOLD = 60;
 
 $coverage = in_array('--coverage', $argv, true);
-$serverCommand = [PHP_BINARY, '-S', TEST_HOST, '-t', ROOT_PATH . '/public'];
+$serverCommand = [PHP_BINARY, '-S', TEST_HOST, '-t', app()->basePath('public')];
 
 if ($coverage) {
     if (!str_contains((string) ini_get('xdebug.mode'), 'coverage')) {
@@ -29,10 +29,9 @@ if ($coverage) {
     xdebug_start_code_coverage(XDEBUG_CC_UNUSED | XDEBUG_CC_DEAD_CODE);
 }
 
-Migrator::createDatabase();
 Migrator::dropAll();
 Migrator::migrate();
-$pdo = Database::connection();
+$pdo = DB::connection();
 
 $log = sys_get_temp_dir() . '/spawnly-test-server.log';
 $server = proc_open($serverCommand, [1 => ['file', $log, 'a'], 2 => ['file', $log, 'a']], $pipes);
@@ -56,13 +55,13 @@ foreach (glob(__DIR__ . '/*Test.php') as $file) {
         $count++;
 
         // Tables vidées et démo rechargée avant chaque test : les tests ne dépendent pas les uns des autres.
-        $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
+        $pdo->exec('PRAGMA foreign_keys = OFF');
 
-        foreach (array_diff($pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN), ['migrations']) as $table) {
-            $pdo->exec("TRUNCATE TABLE `{$table}`");
+        foreach (array_diff(Migrator::tables(), ['migrations']) as $table) {
+            $pdo->exec("DELETE FROM \"{$table}\"");
         }
 
-        $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
+        $pdo->exec('PRAGMA foreign_keys = ON');
         Migrator::seed();
 
         try {
@@ -83,13 +82,13 @@ echo PHP_EOL, $failures === 0 ? "{$count} tests réussis." : "{$failures} test(s
 if ($coverage) {
     // Une ligne compte comme couverte si un test ou une requête l'a exécutée (1) ; -1 = jamais exécutée.
     $lines = [];
-    $root = str_replace('\\', '/', ROOT_PATH);
+    $root = str_replace('\\', '/', app()->basePath());
 
     foreach ([xdebug_get_code_coverage(), ...array_map(fn ($file) => json_decode(file_get_contents($file), true), glob("{$coverageDir}/*.json"))] as $run) {
         foreach ($run as $path => $fileLines) {
             $path = str_replace('\\', '/', $path);
 
-            if (!str_starts_with($path, "{$root}/src/")) {
+            if (!str_starts_with($path, "{$root}/app/") && !str_starts_with($path, "{$root}/core/")) {
                 continue;
             }
 
@@ -104,7 +103,7 @@ if ($coverage) {
     ksort($lines);
     $covered = 0;
     $total = 0;
-    echo PHP_EOL, 'Couverture de src/ par fichier :', PHP_EOL;
+    echo PHP_EOL, 'Couverture de app/ et core/ par fichier :', PHP_EOL;
 
     foreach ($lines as $path => $fileLines) {
         $fileCovered = count(array_filter($fileLines, fn ($state) => $state === 1));

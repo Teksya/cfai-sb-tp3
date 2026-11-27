@@ -6,7 +6,7 @@ $root = dirname(__DIR__);
 $count = 0;
 $failures = 0;
 
-foreach (['bin', 'config', 'public', 'routes', 'src', 'tests', 'views'] as $folder) {
+foreach (['app', 'bin', 'bootstrap', 'config', 'core', 'public', 'resources', 'routes', 'tests'] as $folder) {
     foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator("{$root}/{$folder}", FilesystemIterator::SKIP_DOTS)) as $file) {
         if ($file->getExtension() !== 'php') {
             continue;
@@ -22,6 +22,14 @@ foreach (['bin', 'config', 'public', 'routes', 'src', 'tests', 'views'] as $fold
 
         $output = [];
     }
+}
+
+exec(escapeshellarg(PHP_BINARY) . ' -l ' . escapeshellarg("{$root}/helpers.php") . ' 2>&1', $output, $exitCode);
+$count++;
+
+if ($exitCode !== 0) {
+    $failures++;
+    echo implode(PHP_EOL, $output), PHP_EOL;
 }
 
 echo $failures === 0 ? "{$count} fichiers PHP sans erreur de syntaxe." : "{$failures} fichier(s) en erreur sur {$count}.", PHP_EOL;

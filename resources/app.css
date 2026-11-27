@@ -1,6 +1,6 @@
-/* Source de public/assets/css/app.css : regénérer avec bin\css.bat après toute modification ici ou des classes dans views/ et public/assets/js/. */
+/* Source de public/assets/css/app.css : regénérer avec bin\css.bat après toute modification ici ou des classes dans resources/views/ et public/assets/js/. */
 @import "tailwindcss" source(none);
-@source "../views";
+@source "./views";
 @source "../public/assets/js";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));

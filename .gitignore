@@ -1,6 +1,8 @@
-config/config.php
 .env
 .vscode/
 .idea/
-logs/
 bin/tailwindcss.exe
+storage/database/*
+storage/logs/*
+storage/tmp/*
+!storage/**/.gitkeep

@@ -1,71 +1,73 @@
--- État du schéma au jalon J1. IF NOT EXISTS : sans effet sur une base déjà créée par l'ancien schema.sql.
--- WAMP crée les tables en MyISAM par défaut (my.ini) : InnoDB est indispensable pour les transactions et les clés étrangères.
+-- Schéma initial (SQLite). Les dates sont du texte « AAAA-MM-JJ HH:MM:SS » écrit par PHP, à l'heure de Paris :
+-- CURRENT_TIMESTAMP de SQLite est en UTC et fausserait les comparaisons.
 
 -- migrate:up
-CREATE TABLE IF NOT EXISTS users (
-    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    email VARCHAR(190) NOT NULL UNIQUE,
-    password_hash VARCHAR(255) NOT NULL,
-    email_verified_at DATETIME NULL,
-    two_factor_enabled BOOLEAN NOT NULL DEFAULT FALSE,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE = InnoDB;
+CREATE TABLE users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    email_verified_at TEXT NULL,
+    two_factor_enabled INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
+);
 
-CREATE TABLE IF NOT EXISTS verification_codes (
-    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    user_id INT UNSIGNED NOT NULL,
-    purpose ENUM('register', 'login', 'reset_password') NOT NULL,
-    code_hash VARCHAR(255) NOT NULL,
-    attempts TINYINT UNSIGNED NOT NULL DEFAULT 0,
-    expires_at DATETIME NOT NULL,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+CREATE TABLE verification_codes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    purpose TEXT NOT NULL CHECK (purpose IN ('register', 'login', 'reset_password')),
+    code_hash TEXT NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    expires_at TEXT NOT NULL,
+    created_at TEXT NOT NULL,
     FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
-) ENGINE = InnoDB;
+);
 
 -- Échecs de connexion, pour freiner les attaques par force brute.
 -- L'e-mail est stocké sous forme d'empreinte SHA-256 : longueur fixe et pas d'adresse en clair.
-CREATE TABLE IF NOT EXISTS login_attempts (
-    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    email_hash CHAR(64) NOT NULL,
-    ip_address VARCHAR(45) NOT NULL,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    INDEX (email_hash, created_at),
-    INDEX (ip_address, created_at)
-) ENGINE = InnoDB;
+CREATE TABLE login_attempts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email_hash TEXT NOT NULL,
+    ip_address TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
 
-CREATE TABLE IF NOT EXISTS servers (
-    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    game VARCHAR(100) NOT NULL,
-    icon VARCHAR(50) NOT NULL,
+CREATE INDEX login_attempts_email ON login_attempts (email_hash, created_at);
+
+CREATE INDEX login_attempts_ip ON login_attempts (ip_address, created_at);
+
+CREATE TABLE servers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    game TEXT NOT NULL,
+    icon TEXT NOT NULL,
     description TEXT NOT NULL,
-    cpu VARCHAR(100) NOT NULL,
-    ram_gb INT UNSIGNED NOT NULL,
-    storage_gb INT UNSIGNED NOT NULL,
-    datacenter VARCHAR(100) NOT NULL,
-    port SMALLINT UNSIGNED NOT NULL,
-    slots SMALLINT UNSIGNED NOT NULL,
-    price_per_month DECIMAL(8, 2) NOT NULL,
-    stock INT UNSIGNED NOT NULL DEFAULT 1
-) ENGINE = InnoDB;
+    cpu TEXT NOT NULL,
+    ram_gb INTEGER NOT NULL,
+    storage_gb INTEGER NOT NULL,
+    datacenter TEXT NOT NULL,
+    port INTEGER NOT NULL,
+    slots INTEGER NOT NULL,
+    price_per_month REAL NOT NULL,
+    stock INTEGER NOT NULL DEFAULT 1
+);
 
-CREATE TABLE IF NOT EXISTS rentals (
-    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    server_id INT UNSIGNED NOT NULL,
-    user_id INT UNSIGNED NOT NULL,
-    start_date DATE NOT NULL,
-    end_date DATE NOT NULL,
-    total_price DECIMAL(8, 2) NOT NULL,
-    status ENUM('active', 'cancelled') NOT NULL DEFAULT 'active',
-    cancelled_at DATETIME NULL,
+CREATE TABLE rentals (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    server_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    start_date TEXT NOT NULL,
+    end_date TEXT NOT NULL,
+    total_price REAL NOT NULL,
+    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'cancelled')),
+    cancelled_at TEXT NULL,
     FOREIGN KEY (server_id) REFERENCES servers (id),
     FOREIGN KEY (user_id) REFERENCES users (id)
-) ENGINE = InnoDB;
+);
 
 -- migrate:down
-DROP TABLE IF EXISTS login_attempts;
-DROP TABLE IF EXISTS verification_codes;
-DROP TABLE IF EXISTS rentals;
-DROP TABLE IF EXISTS servers;
-DROP TABLE IF EXISTS users;
+DROP TABLE login_attempts;
+DROP TABLE verification_codes;
+DROP TABLE rentals;
+DROP TABLE servers;
+DROP TABLE users;

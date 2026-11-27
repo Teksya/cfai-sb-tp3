@@ -54,7 +54,7 @@ return [
     },
 
     "aucune vue n'a de style en ligne, que la CSP bloquerait" => function () {
-        $views = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(ROOT_PATH . '/views', FilesystemIterator::SKIP_DOTS));
+        $views = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(app()->basePath('resources/views'), FilesystemIterator::SKIP_DOTS));
 
         foreach ($views as $view) {
             // Les e-mails ne sont pas soumis à la CSP et les clients mail exigent des styles en ligne.

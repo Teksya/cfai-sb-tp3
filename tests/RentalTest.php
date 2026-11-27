@@ -2,41 +2,38 @@
 
 declare(strict_types=1);
 
-use App\Database;
+use App\Facades\DB;
 use App\Models\Rental;
 
 return [
     'le dernier exemplaire en stock ne peut être loué qu\'une fois' => function () {
-        Database::connection()->exec('UPDATE servers SET stock = 1 WHERE id = 5');
+        DB::connection()->exec('UPDATE servers SET stock = 1 WHERE id = 5');
 
         assertSame(201, loggedIn(createUser())->json('/api/rentals', ['server_id' => 5, 'months' => 1])['status']);
 
         $response = loggedIn(createUser())->json('/api/rentals', ['server_id' => 5, 'months' => 1]);
         assertSame(409, $response['status']);
         assertSame(['error' => 'Cette offre est en rupture de stock.'], $response['json']);
-        assertSame(1, (int) Database::connection()->query('SELECT COUNT(*) FROM rentals WHERE server_id = 5')->fetchColumn());
+        assertSame(1, (int) DB::connection()->query('SELECT COUNT(*) FROM rentals WHERE server_id = 5')->fetchColumn());
     },
 
-    'la vérification du stock attend le verrou posé par une location concurrente' => function () {
-        $db = config()['db'];
-        $concurrent = new PDO("mysql:host={$db['host']};port={$db['port']};dbname={$db['name']}", $db['user'], $db['password'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-        $concurrent->beginTransaction();
-        $concurrent->query('SELECT id FROM servers WHERE id = 1 FOR UPDATE');
-        Database::connection()->exec('SET innodb_lock_wait_timeout = 1');
+    'la vérification du stock attend une location concurrente en cours' => function () {
         $user = createUser();
+        $concurrent = new PDO('sqlite:' . config('database.path'), null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+        $concurrent->exec('BEGIN IMMEDIATE');
 
         try {
+            DB::connection()->setAttribute(PDO::ATTR_TIMEOUT, 1);
             Rental::create(1, $user['id'], date('Y-m-d'), date('Y-m-d', strtotime('+1 month')), 9.9);
             $errorCode = null;
         } catch (PDOException $exception) {
             $errorCode = $exception->errorInfo[1];
         } finally {
-            $concurrent->rollBack();
-            Database::connection()->rollBack();
-            Database::connection()->exec('SET innodb_lock_wait_timeout = DEFAULT');
+            $concurrent->exec('ROLLBACK');
+            DB::connection()->setAttribute(PDO::ATTR_TIMEOUT, config('database.busy_timeout'));
         }
 
-        assertSame(1205, $errorCode, 'Rental::create() aurait dû attendre le verrou du serveur (erreur MySQL 1205).');
+        assertSame(5, $errorCode, 'Rental::create() aurait dû attendre la transaction concurrente (SQLITE_BUSY).');
     },
 
     'la fin de location garde le même jour quand il existe' => function () {

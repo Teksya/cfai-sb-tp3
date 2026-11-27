@@ -1,0 +1,2 @@
+# Défense en profondeur : même si le .htaccess racine est contourné, rien ici n'est servi.
+Require all denied

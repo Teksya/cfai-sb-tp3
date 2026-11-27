@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use App\Database;
-use App\Mailer;
+use App\Facades\DB;
+use App\Facades\Mail;
 use App\Models\Rental;
 use App\Models\Setting;
 use App\Models\User;
@@ -95,7 +95,7 @@ return [
 
         assertSame(422, $browser->json('/api/admin/emails/test', ['email' => 'pas-une-adresse'])['status']);
         assertSame(
-            ['message' => "Aucun envoi n'est configuré : l'e-mail a été écrit dans le journal (logs/)."],
+            ['message' => "Aucun envoi n'est configuré : l'e-mail a été écrit dans le journal (storage/logs/)."],
             $browser->json('/api/admin/emails/test', ['email' => 'test@example.test'])['json']
         );
     },
@@ -111,7 +111,7 @@ return [
 
         assertSame('587', Setting::get('smtp_port'));
         assertSame('secret-smtp', Setting::get('smtp_password'));
-        assertSame('smtp', Mailer::transport());
+        assertSame('smtp', Mail::transport());
         assertTrue(!str_contains($browser->get('/admin/emails')['body'], 'secret-smtp'), "Le mot de passe n'est jamais renvoyé à la page.");
     },
 
@@ -152,7 +152,7 @@ return [
 
         assertSame(
             ['password_reset_by_admin', 'maintenance_enabled'],
-            Database::connection()->query('SELECT action FROM audit_logs ORDER BY id')->fetchAll(PDO::FETCH_COLUMN)
+            DB::connection()->query('SELECT action FROM audit_logs ORDER BY id')->fetchAll(PDO::FETCH_COLUMN)
         );
     },
 ];

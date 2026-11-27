@@ -10,15 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # PHP 8.3 et MySQL sont déjà installés sur l'image Ubuntu de GitHub : rien à ajouter.
-      - name: Démarrer MySQL
-        run: sudo systemctl start mysql.service
-
-      - name: Créer la configuration
-        run: |
-          cp config/config.example.php config/config.php
-          sed -i "s/'password' => ''/'password' => 'root'/" config/config.php
-
+      # PHP 8.3 et son extension SQLite sont déjà sur l'image Ubuntu de GitHub : aucune base à démarrer.
       - name: Lint
         run: php bin/lint.php
 

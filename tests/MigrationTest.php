@@ -2,13 +2,8 @@
 
 declare(strict_types=1);
 
-use App\Database;
-use App\Migrator;
-
-function tables(): array
-{
-    return Database::connection()->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);
-}
+use App\Facades\DB;
+use App\Services\Migrator;
 
 return [
     'relancer les migrations ne réapplique rien' => function () {
@@ -16,29 +11,40 @@ return [
     },
 
     'toutes les migrations sont réversibles puis réapplicables' => function () {
-        $before = tables();
+        $before = Migrator::tables();
 
         while (Migrator::rollback() !== null) {
         }
 
-        assertSame(['migrations'], tables(), 'Après annulation complète, seule la table migrations doit rester.');
+        assertSame(['migrations'], Migrator::tables(), 'Après annulation complète, seule la table migrations doit rester.');
 
         Migrator::migrate();
-        sort($before);
-        $after = tables();
-        sort($after);
-        assertSame($before, $after);
+        assertSame($before, Migrator::tables());
     },
 
     'le seed peut être relancé sans créer de doublon' => function () {
         Migrator::seed();
 
-        assertSame(6, (int) Database::connection()->query('SELECT COUNT(*) FROM servers')->fetchColumn());
+        assertSame(6, (int) DB::connection()->query('SELECT COUNT(*) FROM servers')->fetchColumn());
     },
 
-    'toutes les tables sont en InnoDB' => function () {
-        $engines = Database::connection()->query("SELECT DISTINCT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()")->fetchAll(PDO::FETCH_COLUMN);
+    'les clés étrangères sont vérifiées par SQLite' => function () {
+        assertSame(1, (int) DB::connection()->query('PRAGMA foreign_keys')->fetchColumn());
 
-        assertSame(['InnoDB'], $engines);
+        try {
+            DB::connection()->exec("INSERT INTO rentals (server_id, user_id, start_date, end_date, total_price) VALUES (1, 999999, '2026-01-01', '2026-02-01', 9.9)");
+            $error = null;
+        } catch (PDOException $exception) {
+            $error = $exception->getMessage();
+        }
+
+        assertTrue(str_contains((string) $error, 'FOREIGN KEY constraint failed'), 'Une location sans utilisateur existant doit être refusée.');
+    },
+
+    "la base SQLite est rangée dans storage/, hors du dossier public" => function () {
+        $path = str_replace('\\', '/', config('database.path'));
+
+        assertTrue(str_starts_with($path, str_replace('\\', '/', app()->basePath('storage/database/'))), 'La base doit être dans storage/database.');
+        assertTrue(is_file($path), 'Le fichier de la base doit exister.');
     },
 ];

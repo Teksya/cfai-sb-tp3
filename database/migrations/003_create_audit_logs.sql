@@ -2,15 +2,16 @@
 
 -- migrate:up
 CREATE TABLE audit_logs (
-    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    user_id INT UNSIGNED NULL,
-    action VARCHAR(50) NOT NULL,
-    details VARCHAR(255) NULL,
-    ip_address VARCHAR(45) NOT NULL,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    INDEX audit_logs_user_created (user_id, created_at),
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NULL,
+    action TEXT NOT NULL,
+    details TEXT NULL,
+    ip_address TEXT NOT NULL,
+    created_at TEXT NOT NULL,
     FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL
-) ENGINE = InnoDB;
+);
+
+CREATE INDEX audit_logs_user_created ON audit_logs (user_id, created_at);
 
 -- migrate:down
 DROP TABLE audit_logs;

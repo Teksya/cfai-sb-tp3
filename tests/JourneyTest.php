@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-use App\Database;
+use App\Facades\DB;
 use App\Models\User;
 
 // Le vrai code n'est connu que haché : on le remplace par un code connu, comme si on lisait l'e-mail.
 function knownCode(string $email, string $purpose): string
 {
-    Database::connection()
+    DB::connection()
         ->prepare('UPDATE verification_codes SET code_hash = ? WHERE purpose = ? AND user_id = (SELECT id FROM users WHERE email = ?)')
         ->execute([password_hash('123456', PASSWORD_DEFAULT), $purpose, $email]);
 
@@ -17,7 +17,7 @@ function knownCode(string $email, string $purpose): string
 
 function auditActions(int $userId): array
 {
-    $statement = Database::connection()->prepare('SELECT action FROM audit_logs WHERE user_id = ? ORDER BY id');
+    $statement = DB::connection()->prepare('SELECT action FROM audit_logs WHERE user_id = ? ORDER BY id');
     $statement->execute([$userId]);
 
     return $statement->fetchAll(PDO::FETCH_COLUMN);

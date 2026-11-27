@@ -2,17 +2,16 @@
 
 declare(strict_types=1);
 
-use App\Database;
+use App\Facades\DB;
+use App\Models\LoginAttempt;
 use App\Models\Rental;
 use App\Models\Server;
 
 return [
-    "MySQL utilise le décalage horaire de PHP, heure d'été comprise" => function () {
-        $row = Database::connection()->query('SELECT @@session.time_zone AS zone, UNIX_TIMESTAMP(NOW()) AS now')->fetch();
+    "les dates sont enregistrées à l'heure de PHP (Paris), heure d'été comprise" => function () {
+        LoginAttempt::record('horloge@example.test', '127.0.0.1');
 
-        assertSame(date('P'), $row['zone']);
-        assertTrue(abs((int) $row['now'] - time()) <= 2, "L'horloge MySQL diverge de celle de PHP.");
-        assertSame(date('Y-m-d H:i'), date('Y-m-d H:i', strtotime(Database::connection()->query('SELECT NOW()')->fetchColumn())));
+        assertSame(date('Y-m-d H:i'), substr((string) DB::connection()->query('SELECT created_at FROM login_attempts')->fetchColumn(), 0, 16));
     },
 
     "une location qui finit aujourd'hui (heure de Paris) est active et occupe le stock" => function () {
