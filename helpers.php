@@ -104,6 +104,18 @@ function price(float|string $amount): string
     return number_format((float) $amount, 2, ',', "\u{00A0}") . "\u{00A0}€";
 }
 
+// Taille lisible en français : 1 536 → « 1,5 Ko ». (Pas « fileSize » : PHP confondrait avec filesize().)
+function humanSize(int $bytes): string
+{
+    foreach (['Go' => 1024 ** 3, 'Mo' => 1024 ** 2, 'Ko' => 1024] as $unit => $size) {
+        if ($bytes >= $size) {
+            return number_format($bytes / $size, 1, ',', "\u{00A0}") . "\u{00A0}{$unit}";
+        }
+    }
+
+    return "{$bytes}\u{00A0}octets";
+}
+
 function view(string $view, array $data = [], int $status = 200): Response
 {
     $response = Response::html(app(View::class)->render($view, $data), $status);

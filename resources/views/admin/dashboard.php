@@ -29,5 +29,11 @@
         <p class="mt-1 text-sm text-muted">Fermer le site aux visiteurs le temps d'une intervention.</p>
         <p class="mt-4 flex items-center gap-2 font-mono text-xs <?= $maintenance ? 'text-warn' : 'text-ok' ?>"><span class="status-dot"></span><?= $maintenance ? 'Maintenance active' : 'Site ouvert' ?></p>
     </a>
+    <a href="<?= e(url('/admin/database')) ?>" class="card p-6 transition-colors hover:bg-raised sm:p-8">
+        <span class="icon text-3xl text-accent">database</span>
+        <h2 class="mt-4 text-xl font-semibold tracking-tight">Base de données</h2>
+        <p class="mt-1 text-sm text-muted">État de la base SQLite, contrôle d'intégrité et optimisation.</p>
+        <p class="mt-4 font-mono text-xs text-faint">SQLite · storage/database</p>
+    </a>
 </section>
 @endsection

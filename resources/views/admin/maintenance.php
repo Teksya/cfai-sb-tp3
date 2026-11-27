@@ -36,5 +36,18 @@
             <?php endif; ?>
         </form>
     </div>
+
+    <?php $purgeFlash = flash('/admin/maintenance/purge'); ?>
+    <div class="card mt-4 max-w-xl p-6 sm:p-8">
+        <h2 class="text-xl font-semibold tracking-tight">Fichiers temporaires</h2>
+        <p class="mt-1 text-sm text-muted">Vide <code class="font-mono text-fg">storage/tmp</code> (vues compilées, régénérées automatiquement). La base de données (<code class="font-mono text-fg">storage/database</code>, <?= e(humanSize($databaseSize)) ?>) n'est jamais touchée.</p>
+
+        <form data-api-form data-confirm="Vider storage/tmp ? La base de données ne sera pas touchée." action="<?= e(url('/api/admin/maintenance/purge')) ?>" method="post" class="mt-6 space-y-4">
+            <input type="hidden" name="csrf" value="<?= e(csrfToken()) ?>">
+            <p data-form-error class="<?= isset($purgeFlash['error']) ? '' : 'hidden ' ?>rounded-lg border border-danger/30 bg-danger/10 px-3.5 py-2.5 text-sm text-danger"><?= e($purgeFlash['error'] ?? '') ?></p>
+            <p data-form-success class="<?= isset($purgeFlash['message']) ? '' : 'hidden ' ?>rounded-lg border border-ok/30 bg-ok/10 px-3.5 py-2.5 text-sm text-ok"><?= e($purgeFlash['message'] ?? '') ?></p>
+            <button type="submit" class="btn btn-ghost"><span class="icon text-lg">delete_sweep</span>Purger storage/tmp</button>
+        </form>
+    </div>
 </section>
 @endsection

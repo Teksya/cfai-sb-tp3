@@ -7,6 +7,9 @@ on:
 jobs:
   tests:
     runs-on: ubuntu-24.04
+    # Même fuseau que le poste WAMP : datetime('now', 'localtime') de SQLite doit donner l'heure française.
+    env:
+      TZ: Europe/Paris
     steps:
       - uses: actions/checkout@v4
 

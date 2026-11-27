@@ -14,4 +14,10 @@ return [
         assertSame(date('Y-m-d H:i'), substr((string) DB::connection()->query('SELECT created_at FROM login_attempts')->fetchColumn(), 0, 16));
         assertSame(date('Y-m-d H:i'), substr((string) DB::connection()->query('SELECT date_envoi FROM messages')->fetchColumn(), 0, 16));
     },
+
+    "un article inséré sans date reçoit l'heure française, pas l'heure UTC de SQLite" => function () {
+        DB::connection()->exec("INSERT INTO articles (nom, categorie_id, prix) VALUES ('Sans date', 1, 10)");
+
+        assertSame(date('Y-m-d H:i'), substr((string) DB::connection()->query("SELECT date_creation FROM articles WHERE nom = 'Sans date'")->fetchColumn(), 0, 16));
+    },
 ];

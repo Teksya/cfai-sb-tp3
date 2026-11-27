@@ -7,7 +7,7 @@ use App\Facades\Mail;
 use App\Models\Setting;
 use App\Models\User;
 
-const ADMIN_PAGES = ['/admin', '/admin/users', '/admin/password', '/admin/emails', '/admin/maintenance'];
+const ADMIN_PAGES = ['/admin', '/admin/users', '/admin/password', '/admin/emails', '/admin/maintenance', '/admin/database'];
 
 return [
     'un visiteur est renvoyé vers la connexion depuis le panel' => function () {
@@ -150,5 +150,49 @@ return [
             ['password_reset_by_admin', 'maintenance_enabled'],
             DB::connection()->query('SELECT action FROM audit_logs ORDER BY id')->fetchAll(PDO::FETCH_COLUMN)
         );
+    },
+
+    'le module Base de données affiche la taille, les tables et leur nombre de lignes' => function () {
+        $body = loggedIn(createUser(['role' => 'admin']))->get('/admin/database')['body'];
+
+        assertTrue(str_contains($body, 'storage/database/testing.sqlite'), 'Chemin de la base attendu.');
+        assertTrue(preg_match('#<td class="py-2.5 pr-4 font-mono">articles</td>\s*<td[^>]*>5</td>#', $body) === 1, '5 articles attendus.');
+        assertTrue(preg_match('#<td class="py-2.5 pr-4 font-mono">categories</td>\s*<td[^>]*>4</td>#', $body) === 1, '4 catégories attendues.');
+        assertTrue(str_contains($body, 'Aucune erreur'), 'Base saine au départ.');
+    },
+
+    'une clé étrangère cassée est détectée et affichée en rouge avec le détail' => function () {
+        $pdo = DB::connection();
+        $pdo->exec('PRAGMA foreign_keys = OFF');
+        $pdo->exec("INSERT INTO articles (id, nom, categorie_id, prix) VALUES (40, 'Orphelin', 999, 10)");
+        $pdo->exec('PRAGMA foreign_keys = ON');
+
+        $body = loggedIn(createUser(['role' => 'admin']))->get('/admin/database')['body'];
+        assertTrue(str_contains($body, 'Erreurs détectées'), 'Erreur attendue.');
+        assertTrue(str_contains($body, 'articles n° 40 → categories introuvable'), 'Détail de la ligne fautive attendu.');
+    },
+
+    "l'optimisation compacte la base puis affiche un succès sur l'état rafraîchi" => function () {
+        $browser = loggedIn(createUser(['role' => 'admin']));
+
+        assertSame(['redirect' => '/admin/database'], $browser->json('/api/admin/database/optimize')['json']);
+        $page = $browser->get('/admin/database')['body'];
+        assertTrue(str_contains($page, 'Base optimisée (VACUUM + ANALYZE)'), 'Message de succès attendu.');
+        assertTrue(!str_contains($browser->get('/admin/database')['body'], 'Base optimisée'), 'Le message ne s\'affiche qu\'une fois.');
+        assertSame(403, loggedIn(createUser())->json('/api/admin/database/optimize')['status']);
+    },
+
+    'la purge de storage/tmp vide les fichiers temporaires mais jamais la base SQLite' => function () {
+        $folder = config('maintenance.tmp_path') . '/purge-test';
+        is_dir($folder) || mkdir($folder, 0775, true);
+        file_put_contents("{$folder}/cache.txt", 'temporaire');
+        $browser = loggedIn(createUser(['role' => 'admin']));
+
+        assertSame(['redirect' => '/admin/maintenance'], $browser->json('/api/admin/maintenance/purge')['json']);
+        assertTrue(!file_exists("{$folder}/cache.txt") && !is_dir($folder), 'Le fichier temporaire doit être supprimé.');
+        assertTrue(is_file(config('database.path')), 'La base SQLite doit survivre à la purge.');
+        assertSame(5, (int) DB::connection()->query('SELECT COUNT(*) FROM articles')->fetchColumn(), 'Les données sont intactes.');
+        assertTrue(is_file(config('maintenance.tmp_path') . '/.gitkeep'), '.gitkeep garde le dossier dans le dépôt.');
+        assertTrue(str_contains($browser->get('/admin/maintenance')['body'], 'La base de données est intacte.'), 'Message de succès attendu.');
     },
 ];

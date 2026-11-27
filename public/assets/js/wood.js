@@ -247,8 +247,9 @@ export const MODELS = {
             leg.rotation.set(Math.sin(angle) * 0.12, 0, -Math.cos(angle) * 0.12);
             group.add(leg);
 
-            const rung = part(new THREE.CylinderGeometry(0.008, 0.008, 0.2, 8), oak, Math.cos(angle + Math.PI / 4) * 0.105, 0.16, Math.sin(angle + Math.PI / 4) * 0.105);
-            rung.rotation.set(0, -(angle + Math.PI / 4), Math.PI / 2);
+            const rung = part(new THREE.CylinderGeometry(0.008, 0.008, 0.19, 8), oak, Math.cos(angle + Math.PI / 4) * 0.097, 0.16, Math.sin(angle + Math.PI / 4) * 0.097);
+            // Barreau couché puis tourné le long du bord, entre deux pieds voisins.
+            rung.rotation.set(0, -(angle + Math.PI / 4) - Math.PI / 2, Math.PI / 2);
             group.add(rung);
         }
 

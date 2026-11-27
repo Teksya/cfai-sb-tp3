@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\DatabaseController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ProfileController;
 use Core\Router;
@@ -37,6 +38,7 @@ $router->group(['prefix' => '/admin', 'middleware' => ['auth', 'admin']], functi
     $router->get('/password', [AdminController::class, 'password']);
     $router->get('/emails', [AdminController::class, 'emails']);
     $router->get('/maintenance', [AdminController::class, 'maintenance']);
+    $router->get('/database', [DatabaseController::class, 'show']);
 });
 
 // API JSON appelée par les formulaires (app.js) ; sans JavaScript, les mêmes routes redirigent vers une page.
@@ -64,5 +66,7 @@ $router->group(['prefix' => '/api'], function (Router $router): void {
         $router->post('/emails/smtp', [AdminController::class, 'updateSmtp']);
         $router->post('/emails/test', [AdminController::class, 'sendTestEmail']);
         $router->post('/maintenance', [AdminController::class, 'updateMaintenance']);
+        $router->post('/maintenance/purge', [AdminController::class, 'purgeTmp']);
+        $router->post('/database/optimize', [DatabaseController::class, 'optimize']);
     });
 });

@@ -1,4 +1,6 @@
 -- Schéma imposé par l'énoncé du TP 3 : colonnes du catalogue et des messages en français.
+-- date_creation par défaut à l'heure française : datetime('now') seul serait en UTC (1 à 2 h de décalage) ;
+-- 'localtime' suit le fuseau du serveur (Europe/Paris sur le poste WAMP, TZ=Europe/Paris en intégration continue).
 -- SQLite ne sait pas changer les valeurs par défaut d'une colonne : articles est reconstruite à l'identique de l'énoncé
 -- (plus la colonne model des modèles 3D), les données sont recopiées. categories et messages sont seulement renommées.
 
@@ -11,7 +13,7 @@ CREATE TABLE articles_tp3 (
     prix REAL NOT NULL DEFAULT 0 CHECK (prix >= 0),
     disponible INTEGER NOT NULL DEFAULT 1 CHECK (disponible IN (0, 1)),
     image TEXT DEFAULT NULL,
-    date_creation TEXT DEFAULT (datetime('now')),
+    date_creation TEXT DEFAULT (datetime('now', 'localtime')),
     model TEXT NULL CHECK (model IN ('table', 'chaise', 'buffet', 'lampe', 'suspension', 'coupe', 'planche', 'etagere', 'tabouret'))
 );
 
@@ -57,7 +59,7 @@ CREATE TABLE articles_tp2 (
 );
 
 INSERT INTO articles_tp2 (id, category_id, name, description, price, image, available, created_at, model)
-SELECT id, categorie_id, nom, description, prix, image, disponible, COALESCE(date_creation, datetime('now')),
+SELECT id, categorie_id, nom, description, prix, image, disponible, COALESCE(date_creation, datetime('now', 'localtime')),
     CASE WHEN model IN ('etagere', 'tabouret') THEN NULL ELSE model END
 FROM articles;
 

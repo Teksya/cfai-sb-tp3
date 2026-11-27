@@ -9,13 +9,14 @@ use App\Facades\Mail;
 use App\Models\AuditLog;
 use App\Models\Setting;
 use App\Models\User;
+use App\Services\MaintenanceBase;
 use Core\Request;
 use Core\Response;
 
 // Routes protégées par les middleware « auth » et « admin » (routes/web.php).
 final class AdminController
 {
-    public function __construct(private readonly Request $request)
+    public function __construct(private readonly Request $request, private readonly MaintenanceBase $maintenance)
     {
     }
 
@@ -71,6 +72,7 @@ final class AdminController
             'title' => 'Maintenance',
             'enabled' => Setting::get('maintenance') === '1',
             'message' => Setting::get('maintenance_message') ?? '',
+            'databaseSize' => $this->maintenance->state()['size'],
         ]);
     }
 
@@ -185,6 +187,16 @@ final class AdminController
         AuditLog::record($admin['id'], 'smtp_updated', $host === '' ? 'désactivé' : "{$username} @ {$host}:{$port}");
 
         json(['redirect' => '/admin/emails']);
+    }
+
+    // Purge de storage/tmp : la base SQLite (storage/database) n'est jamais touchée.
+    public function purgeTmp(): Response
+    {
+        $deleted = $this->maintenance->purgeTmp();
+        AuditLog::record(Auth::id(), 'tmp_purged', "{$deleted} fichiers");
+
+        $_SESSION['flash'] = ['form' => '/admin/maintenance/purge', 'message' => "storage/tmp vidé : {$deleted} fichier(s) supprimé(s). La base de données est intacte."];
+        json(['redirect' => '/admin/maintenance']);
     }
 
     public function updateMaintenance(): Response

@@ -32,15 +32,32 @@ L'atelier fabrique et présente des meubles, des luminaires et des objets en boi
 - **Contact** : nom, e-mail, message, enregistrés dans la base (table `messages`), avec un retour vert en cas de succès et rouge en cas d'erreur.
 - **Compte et connexion** : inscription, code par e-mail à 6 chiffres, mot de passe oublié, double authentification, profil. Connexion freinée après 5 échecs sur un compte ou 20 depuis une même IP.
 - **E-mails** par le serveur SMTP Stalwart, réglé dans le panel.
-- **Panel admin** (`/admin`, comptes au rôle `admin`) avec quatre modules :
+- **Panel admin** (`/admin`, comptes au rôle `admin`) avec cinq modules :
   - **Utilisateurs** : liste des comptes, passage admin / utilisateur, suppression ;
   - **Mot de passe** : définir un nouveau mot de passe pour un utilisateur ;
   - **E-mails** : configuration du serveur SMTP (le mot de passe n'est jamais réaffiché) et e-mail de test ;
-  - **Maintenance** : fermer le site aux visiteurs avec un message ; connexion et administrateurs restent ouverts.
+  - **Maintenance** : fermer le site aux visiteurs avec un message (connexion et administrateurs restent ouverts) et **purger `storage/tmp`** sans jamais toucher la base SQLite ;
+  - **Base de données** : taille du fichier, tables et nombre de lignes, contrôle d'intégrité (`PRAGMA integrity_check`) et des clés étrangères (`PRAGMA foreign_key_check`) avec les erreurs en rouge, et bouton « Optimiser la base » (`VACUUM` + `ANALYZE`) suivi d'un message vert.
 
   Chaque action est inscrite dans le journal d'audit.
 - **Charte bois, terre et crème** : titres en serif (Fraunces), thème crème par défaut et thème « noyer » sombre, choix mémorisé dans le navigateur.
 - **Accessibilité** : la scène 3D est remplacée par l'accueil classique sans JavaScript, sans WebGL ou avec `prefers-reduced-motion`. Le site est utilisable au clavier et s'affiche sur mobile.
+
+### 📸 Aperçu
+
+La visite 3D de l'accueil, au fil du défilement : rabotage, assemblage, puis la salle d'exposition des créations.
+
+<p align="center"><img src="docs/screenshots/visite.gif" width="720" alt="Animation de la visite 3D de l'atelier"></p>
+
+| Accueil | Rabotage |
+| :---: | :---: |
+| <img src="docs/screenshots/accueil-visite.jpg" width="400" alt="Accueil : présentation de l'atelier dans la scène 3D"> | <img src="docs/screenshots/accueil-rabotage.jpg" width="400" alt="Le rabot fait voler les copeaux"> |
+| **Assemblage** | **Salle d'exposition** |
+| <img src="docs/screenshots/accueil-assemblage.jpg" width="400" alt="La planche devient une table"> | <img src="docs/screenshots/accueil-exposition.jpg" width="400" alt="Une création sur son socle"> |
+| **Nos créations** | **Fiche article** |
+| <img src="docs/screenshots/creations.jpg" width="400" alt="Catalogue avec modèles 3D"> | <img src="docs/screenshots/fiche-article.jpg" width="400" alt="Fiche d'un article"> |
+| **Contact** | **Panel : base de données** |
+| <img src="docs/screenshots/contact.jpg" width="400" alt="Page contact"> | <img src="docs/screenshots/panel-base-de-donnees.jpg" width="400" alt="Module Base de données du panel"> |
 
 ### 🔍 Jusqu'où va le projet
 
@@ -156,6 +173,7 @@ Le site suit le modèle **MVC** d'un framework « maison » inspiré de Laravel,
 | Anti-brute-force | `app/Models/LoginAttempt.php` et `config/rate.php` |
 | Profil, mot de passe, double authentification | `app/Http/Controllers/ProfileController.php` |
 | Panel : utilisateurs, mot de passe, e-mails, maintenance | `app/Http/Controllers/AdminController.php`, vues dans `resources/views/admin/` |
+| Module Base de données, purge de storage/tmp | `app/Http/Controllers/DatabaseController.php`, `app/Services/MaintenanceBase.php`, `config/maintenance.php` |
 | Mode maintenance | `app/Http/Middleware/CheckForMaintenance.php` et `config/maintenance.php` |
 | Envoi des e-mails | `app/Services/Mailer.php` |
 
@@ -187,12 +205,12 @@ Le site suit le modèle **MVC** d'un framework « maison » inspiré de Laravel,
 │   └── View.php            Templates : @extends, @section, @yield, @include
 ├── app/
 │   ├── Http/
-│   │   ├── Controllers/    Page, Contact, Auth, Profile, Admin
+│   │   ├── Controllers/    Page, Contact, Auth, Profile, Admin, Database
 │   │   ├── Middleware/     SecurityHeaders, HandleExceptions, StartSession, VerifyCsrfToken, CheckForMaintenance, Authenticate, RequireAdmin…
 │   │   └── Kernel.php      Middleware globaux et alias
 │   ├── Models/             Article, Category, Message, User, LoginAttempt, VerificationCode, AuditLog, Setting
 │   ├── Providers/          App, Route, View
-│   ├── Services/           Auth, Database, Mailer, Logger, Migrator
+│   ├── Services/           Auth, Database, Mailer, Logger, Migrator, MaintenanceBase
 │   └── Facades/            Auth, DB, Mail, Log
 ├── config/                 app, database, mail, admin, maintenance, rate
 ├── routes/web.php          Toutes les routes : site, espace client, panel, API
