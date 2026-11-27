@@ -25,20 +25,21 @@ return [
     'le seed peut être relancé sans créer de doublon' => function () {
         Migrator::seed();
 
-        assertSame(6, (int) DB::connection()->query('SELECT COUNT(*) FROM servers')->fetchColumn());
+        assertSame(4, (int) DB::connection()->query('SELECT COUNT(*) FROM categories')->fetchColumn());
+        assertSame(5, (int) DB::connection()->query('SELECT COUNT(*) FROM articles')->fetchColumn());
     },
 
     'les clés étrangères sont vérifiées par SQLite' => function () {
         assertSame(1, (int) DB::connection()->query('PRAGMA foreign_keys')->fetchColumn());
 
         try {
-            DB::connection()->exec("INSERT INTO rentals (server_id, user_id, start_date, end_date, total_price) VALUES (1, 999999, '2026-01-01', '2026-02-01', 9.9)");
+            DB::connection()->exec("INSERT INTO articles (categorie_id, nom, prix) VALUES (999999, 'Test', 10)");
             $error = null;
         } catch (PDOException $exception) {
             $error = $exception->getMessage();
         }
 
-        assertTrue(str_contains((string) $error, 'FOREIGN KEY constraint failed'), 'Une location sans utilisateur existant doit être refusée.');
+        assertTrue(str_contains((string) $error, 'FOREIGN KEY constraint failed'), 'Un article sans catégorie existante doit être refusé.');
     },
 
     "la base SQLite est rangée dans storage/, hors du dossier public" => function () {

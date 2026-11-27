@@ -6,16 +6,16 @@
         <div class="absolute inset-0 animate-[drift_40s_linear_infinite] bg-[radial-gradient(var(--line-strong)_1px,transparent_1px)] [background-size:16px_16px] [mask-image:radial-gradient(ellipse_at_top_left,#000_10%,transparent_70%)] motion-reduce:animate-none" aria-hidden="true"></div>
         <div class="absolute -top-40 -left-40 size-[28rem] rounded-full bg-accent/15 blur-3xl" aria-hidden="true"></div>
 
-        <p class="relative flex items-center gap-2 font-mono text-xs text-ok"><span class="status-dot"></span>espace client</p>
+        <p class="relative flex items-center gap-2 font-mono text-xs text-ok"><span class="status-dot"></span>espace membre</p>
         <div class="relative">
-            <h2 class="text-5xl font-semibold tracking-tight">Vos serveurs,<br><span class="text-faint">au même endroit.</span></h2>
+            <h2 class="text-5xl font-semibold tracking-tight">Bienvenue<br><span class="text-faint">à l'atelier.</span></h2>
             <ul class="mt-10 space-y-4 text-muted">
-                <li class="flex items-center gap-3"><span class="status-dot text-accent"></span>Suivez vos locations et leur échéance</li>
+                <li class="flex items-center gap-3"><span class="status-dot text-accent"></span>Accès au panel pour gérer le site</li>
                 <li class="flex items-center gap-3"><span class="status-dot text-violet"></span>Double authentification par e-mail</li>
-                <li class="flex items-center gap-3"><span class="status-dot text-warn"></span>Résiliation en un clic, sans engagement</li>
+                <li class="flex items-center gap-3"><span class="status-dot text-warn"></span>Connexion freinée en cas d'essais répétés</li>
             </ul>
         </div>
-        <p class="relative font-mono text-xs text-faint">Paris · Francfort · Londres · Amsterdam</p>
+        <p class="relative font-mono text-xs text-faint">Rive-de-Gier · vallée du Gier · Loire</p>
     </div>
 
     <div class="flex items-center justify-center px-4 py-14 sm:py-20">

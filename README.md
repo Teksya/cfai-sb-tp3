@@ -1,74 +1,52 @@
-# 🎮 Spawnly (cfai-sb-tp3)
+# 🪵 L'Atelier du Gier (cfai-sb-tp3)
 
-Bienvenue sur le dépôt de **Spawnly**, un site de location de serveurs de jeux (Minecraft, Valheim, Rust, Counter-Strike 2, ARK, Palworld) réalisé en PHP pour le CFAI, réorganisé pour le TP 3 selon le modèle MVC d'un framework « maison », avec une base SQLite.
-
-> 🦖 Le design s'inspire du nouveau site de [Pterodactyl](https://pterodactyl.io/) : fond sombre, bordures fines, données en police mono, pastilles de statut lumineuses. Tout le code est écrit pour ce projet.
+Bienvenue sur le dépôt de **L'Atelier du Gier**, le site vitrine d'une ébénisterie artisanale (fictive) de la vallée du Gier, dans la Loire (42). Réalisé en PHP pour le TP 3 du CFAI, selon le modèle MVC d'un framework « maison », avec une base SQLite.
 
 | Où ? | Quoi ? |
 | --- | --- |
 | [Ce dépôt](https://github.com/Teksya/cfai-sb-tp3) | Le code du site |
 | http://localhost/cfai-tp3/ | Le site en local, avec WampServer |
 | [AGENTS.md](AGENTS.md) | Les règles du projet : KISS, sécurité, architecture MVC, exigences du TP 3 |
-| [database/](database/) | Les migrations de la base et les 6 offres de démo (`seed.sql`) |
-| [DOCUMENTATION.md](DOCUMENTATION.md) | La documentation technique et les limites connues (TP 2bis) |
-| [TODO_LIST.md](TODO_LIST.md) | Le plan d'améliorations P0 / P1 / P2 par jalons (TP 2bis) |
+| [database/](database/) | Les migrations de la base (schéma de l'énoncé : `categories`, `articles`, `messages`) et les données d'essai : 4 catégories, 5 articles (`seed.sql`) |
+| [DOCUMENTATION.md](DOCUMENTATION.md) | La documentation technique du TP 2bis (historique) |
+| [TODO_LIST.md](TODO_LIST.md) | Le plan d'améliorations du TP 2bis (historique) |
 | [PROMPTS.md](PROMPTS.md) | Les consignes données à l'agent IA (TP 2bis) |
 
 ### 📚 Concept du projet
 
-Un client choisit un serveur dans le catalogue, crée son compte, puis loue le serveur de 1 à 12 mois. Son espace lui montre ses locations, l'adresse de connexion à donner à ses amis, le temps restant, et lui permet de résilier en un clic.
+L'atelier fabrique et présente des meubles, des luminaires et des objets en bois massif. Le visiteur découvre le travail de l'atelier dans une scène 3D, parcourt les créations (filtre, recherche, tri), ouvre la fiche d'un article et laisse un message. L'équipe gère le site depuis un panel d'administration.
 
-> 🧪 C'est un projet d'école : le paiement est simulé et les serveurs n'existent pas. Les adresses de connexion se terminent en `.spawnly.test`, un domaine réservé qui ne mène nulle part.
+> 🧪 C'est un projet d'école : l'entreprise, les créations, les prix et l'adresse sont fictifs, rien n'est vendu.
 
 ### 🚀 Fonctionnalités
 
-- **Catalogue** : 6 offres avec processeur, mémoire, stockage, joueurs max, port et datacenter. Recherche instantanée par jeu ou par ville.
-- **Stock** : chaque offre a un nombre de serveurs. Une location en prend un, une résiliation le rend. « Rupture de stock » quand il n'en reste plus.
-- **Inscription et connexion** sur une seule page, avec des onglets.
-- **Code par e-mail** à 6 chiffres pour confirmer l'adresse à l'inscription. Il expire en 10 minutes, avec 5 essais maximum et un renvoi par minute au plus.
-- **Mot de passe oublié** : un code par e-mail, puis le nouveau mot de passe. La réponse est la même que l'adresse existe ou non.
-- **Double authentification** par e-mail, activable dans le profil.
-- **Profil** : modifier son nom et son mot de passe.
-- **Locations** : détail avec adresse de connexion à copier, barre de progression de la période, prix mensuel × durée, et résiliation.
-- **Espace client** : locations actives, total dépensé, prochaine échéance.
-- **E-mails** par le serveur SMTP Stalwart, réglé dans le panel : code, bienvenue, confirmation de location, résiliation.
+- **Accueil immersif en 3D** (WebGL, Three.js), au rythme du défilement :
+  - la présentation de l'atelier et ses valeurs s'affichent pendant qu'une planche de chêne brute est rabotée (chaque copeau a sa forme), assemblée puis huilée jusqu'à devenir une table ;
+  - la caméra entre ensuite dans la salle d'exposition : **chaque création disponible**, lue en base, est présentée sur son socle avec son nom, sa catégorie, son prix et un lien vers sa fiche ;
+  - « Faites défiler » déroule toute la visite tout seul ; molette, toucher ou clavier reprennent la main ;
+  - remonter rejoue l'animation à l'envers ; la fin se fond dans la page.
+- **Accueil** (suite) : les **3 dernières créations disponibles** et un formulaire de contact rapide.
+- **Modèles 3D pour tous les articles** : cartes, accueil et fiche (on fait tourner la pièce à la souris). Une animation « Façonnage… » s'affiche pendant le chargement, les textures de bois sont peintes en arrière-plan par un Web Worker, puis chaque pièce apparaît en douceur.
+- **Nos créations** : les articles disponibles avec image, nom, catégorie (par jointure), description et prix. **Filtre par catégorie** (liste alimentée par la base), **recherche par nom** et **tri par prix**, traités côté serveur en requêtes préparées. Les articles indisponibles n'apparaissent jamais.
+- **Fiche article** (`/article/{id}`) : image, nom, catégorie, description complète et prix.
+- **Contact** : nom, e-mail, message, enregistrés dans la base (table `messages`), avec un retour vert en cas de succès et rouge en cas d'erreur.
+- **Compte et connexion** : inscription, code par e-mail à 6 chiffres, mot de passe oublié, double authentification, profil. Connexion freinée après 5 échecs sur un compte ou 20 depuis une même IP.
+- **E-mails** par le serveur SMTP Stalwart, réglé dans le panel.
 - **Panel admin** (`/admin`, comptes au rôle `admin`) avec quatre modules :
-  - **Utilisateurs** : liste des comptes, passage admin / utilisateur, suppression d'un compte sans location ;
+  - **Utilisateurs** : liste des comptes, passage admin / utilisateur, suppression ;
   - **Mot de passe** : définir un nouveau mot de passe pour un utilisateur ;
   - **E-mails** : configuration du serveur SMTP (le mot de passe n'est jamais réaffiché) et e-mail de test ;
   - **Maintenance** : fermer le site aux visiteurs avec un message ; connexion et administrateurs restent ouverts.
-  
+
   Chaque action est inscrite dans le journal d'audit.
-- **Thème sombre et clair** : suit le réglage du système, bascule dans l'en-tête, choix mémorisé dans le navigateur.
-- **Animations de l'accueil** :
-  - la console s'écrit ligne par ligne ;
-  - les compteurs montent ;
-  - les jeux défilent en bande ;
-  - les sections apparaissent au défilement ;
-  - une rue en pixel art isométrique illustre l'isolation des serveurs (voir plus bas).
-- **Accessibilité** : les animations sont coupées avec `prefers-reduced-motion`, le site est utilisable au clavier et s'affiche sur mobile.
+- **Charte bois, terre et crème** : titres en serif (Fraunces), thème crème par défaut et thème « noyer » sombre, choix mémorisé dans le navigateur.
+- **Accessibilité** : la scène 3D est remplacée par l'accueil classique sans JavaScript, sans WebGL ou avec `prefers-reduced-motion`. Le site est utilisable au clavier et s'affiche sur mobile.
 
-### 🏘️ « Voisins bruyants, sous contrôle »
-
-Trois maisons représentent trois serveurs. La fête passe de l'une à l'autre toutes les 9 secondes, ou au clic. La maison qui reçoit la fête monte à son quota de processeur, tandis que les jauges de ses voisines restent au repos.
-
-- Scène en pixel art isométrique, dessinée sur un `<canvas>` de 224 × 156 px puis agrandie avec `image-rendering: pixelated`.
-- Maisons tirées au hasard à chaque chargement : taille, étages, fenêtres, couleurs, cheminée, buissons.
-- La fête se voit de l'intérieur : vitres colorées, éclats de boule à facettes, silhouettes qui dansent.
-- Nuit étoilée en thème sombre, plein jour en thème clair.
-- L'animation s'arrête quand la scène n'est plus à l'écran.
-
-### 📸 Aperçu
-
-| Accueil | Voisins bruyants |
-| :---: | :---: |
-| <img src="docs/screenshots/accueil.jpg" width="400" alt="Accueil de Spawnly"> | <img src="docs/screenshots/voisins-bruyants.jpg" width="400" alt="Rue isométrique des voisins bruyants"> |
 ### 🔍 Jusqu'où va le projet
 
-- Le panel ne gère pas encore le catalogue : le stock se modifie directement dans la base (`servers.stock`).
+- Le panel ne gère pas encore les articles ni les messages de contact (prochaine étape du TP 3).
 - Le premier administrateur se crée dans la base : `UPDATE users SET role = 'admin' WHERE email = '…';`.
 - On ne peut pas encore changer d'adresse e-mail.
-- La résiliation est immédiate et sans remboursement, puisque le paiement est simulé.
 
 ## 🛠️ Lancer en local
 
@@ -164,31 +142,30 @@ Le site suit le modèle **MVC** d'un framework « maison » inspiré de Laravel,
    - base SQLite, journaux et configuration rangés hors de `public/` et refusés par Apache (403) ;
    - actions sensibles (mot de passe, double authentification, résiliation, actions du panel) inscrites dans une table d'audit ;
    - connexion freinée après 5 échecs sur un compte ou 20 depuis une même IP ;
-   - stock vérifié et location créée dans une même transaction (`BEGIN IMMEDIATE`) ;
-   - une location n'est visible que par son propriétaire.
+   - filtre, recherche et tri du catalogue en requêtes préparées ; le tri est choisi dans une liste fixe ;
+   - Three.js est servi par le site lui-même, jamais depuis un CDN, pour respecter la CSP.
 8. **E-mails** : `app/Services/Mailer.php` parle directement en SMTP chiffré au serveur Stalwart, sans librairie.
 
 | Où trouver… | Fichier |
 | --- | --- |
-| Accueil, catalogue, pages légales | `app/Http/Controllers/PageController.php` |
+| Accueil, Nos créations, fiche article, pages légales | `app/Http/Controllers/PageController.php`, `app/Models/Article.php` |
+| Formulaire de contact | `app/Http/Controllers/ContactController.php`, `app/Models/Message.php` |
+| Visite 3D de l'accueil | `public/assets/js/workshop.js` (Three.js dans `public/assets/vendor/three/`) |
+| Modèles 3D des articles, textures de bois | `public/assets/js/gallery.js`, `wood.js`, `wood-texture.js`, `wood-worker.js` |
 | Connexion, inscription, codes, mot de passe oublié | `app/Http/Controllers/AuthController.php` |
 | Anti-brute-force | `app/Models/LoginAttempt.php` et `config/rate.php` |
 | Profil, mot de passe, double authentification | `app/Http/Controllers/ProfileController.php` |
-| Locations | `app/Http/Controllers/RentalController.php` et `app/Models/Rental.php` |
 | Panel : utilisateurs, mot de passe, e-mails, maintenance | `app/Http/Controllers/AdminController.php`, vues dans `resources/views/admin/` |
 | Mode maintenance | `app/Http/Middleware/CheckForMaintenance.php` et `config/maintenance.php` |
 | Envoi des e-mails | `app/Services/Mailer.php` |
 
 | Méthode | Route | Rôle |
 | --- | --- | --- |
-| `GET` | `/api/servers`, `/api/servers/{id}` | Catalogue et stock disponible |
+| `POST` | `/api/contact` | Message du formulaire de contact |
 | `GET` | `/api/me` | Utilisateur connecté |
 | `POST` | `/api/auth/register`, `/api/auth/login`, `/api/auth/logout` | Compte |
 | `POST` | `/api/auth/verify`, `/api/auth/resend` | Code reçu par e-mail |
 | `POST` | `/api/auth/forgot-password`, `/api/auth/reset-password` | Mot de passe oublié |
-| `GET` / `POST` | `/api/rentals` | Mes locations / louer un serveur |
-| `GET` | `/api/rentals/{id}` | Détail d'une location |
-| `POST` | `/api/rentals/{id}/cancel` | Résilier |
 | `POST` | `/api/profile`, `/api/profile/password`, `/api/profile/two-factor` | Profil, mot de passe, double authentification |
 | `POST` | `/api/admin/...` | Actions du panel (rôle, suppression, mot de passe, SMTP, e-mail de test, maintenance) |
 
@@ -210,10 +187,10 @@ Le site suit le modèle **MVC** d'un framework « maison » inspiré de Laravel,
 │   └── View.php            Templates : @extends, @section, @yield, @include
 ├── app/
 │   ├── Http/
-│   │   ├── Controllers/    Page, Auth, Profile, Rental, Server, Admin
+│   │   ├── Controllers/    Page, Contact, Auth, Profile, Admin
 │   │   ├── Middleware/     SecurityHeaders, HandleExceptions, StartSession, VerifyCsrfToken, CheckForMaintenance, Authenticate, RequireAdmin…
 │   │   └── Kernel.php      Middleware globaux et alias
-│   ├── Models/             User, Server, Rental, LoginAttempt, VerificationCode, AuditLog, Setting
+│   ├── Models/             Article, Category, Message, User, LoginAttempt, VerificationCode, AuditLog, Setting
 │   ├── Providers/          App, Route, View
 │   ├── Services/           Auth, Database, Mailer, Logger, Migrator
 │   └── Facades/            Auth, DB, Mail, Log
@@ -222,9 +199,9 @@ Le site suit le modèle **MVC** d'un framework « maison » inspiré de Laravel,
 ├── resources/
 │   ├── app.css             Source Tailwind
 │   └── views/              layouts/, partials/, admin/, emails/, errors/, pages publiques
-├── public/                 index.php et assets (css, js)
+├── public/                 index.php et assets (css, js, img, vendor/three)
 ├── storage/                Protégé : database/ (SQLite), logs/, tmp/ (vues compilées)
-├── database/               Migrations (up / down) et offres de démo
+├── database/               Migrations (up / down) et données d'essai de l'énoncé
 ├── tests/                  Tests lancés par run.php sur storage/database/testing.sqlite
 ├── bin/                    migrate.bat, test.bat, coverage.bat, lint.bat, css.bat
 └── docs/                   Décisions d'architecture et captures
@@ -238,7 +215,7 @@ Le site suit le modèle **MVC** d'un framework « maison » inspiré de Laravel,
 | Base de données | SQLite (fichier dans `storage/database/`) |
 | Architecture | Framework MVC « maison », sans Composer ni dépendance |
 | Styles | [Tailwind CSS 4](https://tailwindcss.com/), CSS généré par son exécutable autonome (`bin\css.bat`, sans Node) |
-| Polices | Mona Sans et JetBrains Mono (Google Fonts) |
+| Polices | Fraunces, Mona Sans et JetBrains Mono (Google Fonts) |
 | Icônes | [Material Symbols](https://fonts.google.com/icons) |
 | E-mails | Serveur [Stalwart](https://stalw.art/) auto-hébergé, en SMTP chiffré |
-| Animations | JavaScript sans librairie et `<canvas>` 2D |
+| 3D | [Three.js](https://threejs.org/) r170 (licence MIT), servi en local |

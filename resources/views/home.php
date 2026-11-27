@@ -1,184 +1,149 @@
 @extends('layouts.app')
 
 @section('content')
-<section class="px-4 pt-14 pb-10 sm:px-8 sm:pt-20">
-    <p class="flex items-center gap-2 font-mono text-xs text-ok"><span class="status-dot animate-pulse"></span><?= (int) $stockCount ?> serveurs disponibles maintenant</p>
-    <h1 class="mt-5 animate-[fade-up_0.6s_ease-out] text-4xl font-semibold tracking-tight sm:text-6xl">
-        Vos serveurs de jeu,<br><span class="text-faint">prêts en quelques minutes.</span>
-    </h1>
-    <div class="mt-8 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-        <p class="max-w-[46ch] text-lg text-muted">Louez un serveur dédié pour Minecraft, Valheim, Rust et plus. Ressources garanties, sauvegardes automatiques, résiliable à tout moment.</p>
-        <div class="flex flex-wrap gap-3">
-            <a href="<?= e(url('/servers')) ?>" class="btn btn-primary">Voir les serveurs</a>
-            <a href="<?= e(url('/register')) ?>" class="btn btn-ghost">Créer un compte</a>
+<?php $tourUnits = 4 + count($showcase) + 1; ?>
+<section data-workshop data-units="<?= $tourUnits ?>" data-js-only aria-label="Visite de l'atelier : de la planche à la table, puis nos créations" class="relative left-1/2 h-[1200vh] w-screen -translate-x-1/2">
+    <div class="sticky top-0 h-screen overflow-hidden bg-[#1a120c]">
+        <canvas class="absolute inset-0 h-full w-full opacity-0 transition-opacity duration-1000" aria-hidden="true"></canvas>
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/40"></div>
+
+        <div data-step="-1:0.48" class="pointer-events-none absolute inset-x-0 bottom-20 px-6 sm:bottom-24 sm:px-16">
+            <p class="font-mono text-xs uppercase tracking-[0.3em] text-[#e9b98a]">Ébénisterie · Rive-de-Gier, Loire</p>
+            <h2 class="mt-4 max-w-[14ch] text-5xl font-semibold tracking-tight text-[#f7f1e6] sm:text-7xl">Le bois du Pilat, <span class="text-[#e9b98a]">façonné à la main.</span></h2>
+            <p class="mt-4 max-w-[52ch] text-lg text-[#e3d5bf]">Dans notre atelier de la vallée du Gier, nous dessinons et fabriquons des meubles, des luminaires et des objets en bois massif, pièce par pièce, comme on le fait dans la Loire depuis des générations.</p>
+            <div class="pointer-events-auto mt-8 flex flex-wrap gap-3">
+                <a href="<?= e(route('creations')) ?>" class="btn bg-[#d08b52] text-[#1c140e] hover:bg-[#e09c63]">Voir nos créations</a>
+                <a href="<?= e(route('contact')) ?>" class="btn border border-white/30 text-[#f7f1e6] hover:bg-white/10">Parler de votre projet</a>
+            </div>
+            <button type="button" data-play class="pointer-events-auto mt-10 flex cursor-pointer items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-[#cdb99b] transition-colors hover:text-[#f7f1e6]"><span class="icon animate-bounce text-lg">south</span>Faites défiler</button>
+        </div>
+        <div data-step="0.48:1.68" class="pointer-events-none absolute inset-x-0 bottom-20 px-6 opacity-0 sm:bottom-24 sm:px-16">
+            <p class="font-mono text-xs uppercase tracking-[0.3em] text-[#e9b98a]">01 · Raboter — Des bois d'ici</p>
+            <h2 class="mt-4 max-w-[16ch] text-5xl font-semibold tracking-tight text-[#f7f1e6] sm:text-7xl">Le rabot révèle le fil du bois.</h2>
+            <p class="mt-4 max-w-[52ch] text-lg text-[#e3d5bf]">Nos essences viennent des forêts du Pilat et du Forez, achetées à des scieries locales qui replantent ce qu'elles coupent.</p>
+        </div>
+        <div data-step="1.68:2.88" class="pointer-events-none absolute inset-x-0 bottom-20 px-6 opacity-0 sm:bottom-24 sm:px-16">
+            <p class="font-mono text-xs uppercase tracking-[0.3em] text-[#e9b98a]">02 · Assembler — Fait main, assemblé pour durer</p>
+            <h2 class="mt-4 max-w-[16ch] text-5xl font-semibold tracking-tight text-[#f7f1e6] sm:text-7xl">Tenons et mortaises, sans une vis.</h2>
+            <p class="mt-4 max-w-[52ch] text-lg text-[#e3d5bf]">Tenons, mortaises et queues-d'aronde : des assemblages traditionnels, sans vis apparente, pour des meubles qui se transmettent.</p>
+        </div>
+        <div data-step="2.88:3.95" class="pointer-events-none absolute inset-x-0 bottom-20 px-6 opacity-0 sm:bottom-24 sm:px-16">
+            <p class="font-mono text-xs uppercase tracking-[0.3em] text-[#e9b98a]">03 · Huiler — Sur mesure et restauration</p>
+            <h2 class="mt-4 max-w-[16ch] text-5xl font-semibold tracking-tight text-[#f7f1e6] sm:text-7xl">Une pièce faite pour durer.</h2>
+            <p class="mt-4 max-w-[52ch] text-lg text-[#e3d5bf]">Une dimension particulière, une essence préférée, un meuble de famille à remettre en état ? Nous adaptons chaque pièce à votre intérieur. Continuez : nos créations vous attendent.</p>
+        </div>
+
+        <?php foreach ($showcase as $index => $article): ?>
+            <div data-step="<?= 4 + $index + 0.12 ?>:<?= 5 + $index - 0.08 ?>" data-showcase="<?= e($article['model'] ?? '') ?>" data-seed="<?= (int) $article['id'] ?>" class="pointer-events-none absolute inset-x-0 bottom-20 px-6 opacity-0 sm:bottom-24 sm:px-16">
+                <p class="font-mono text-xs uppercase tracking-[0.3em] text-[#e9b98a]"><?= e($article['categorie_nom']) ?> · <?= $index + 1 ?> / <?= count($showcase) ?></p>
+                <h2 class="mt-4 max-w-[18ch] text-5xl font-semibold tracking-tight text-[#f7f1e6] sm:text-6xl"><?= e($article['nom']) ?></h2>
+                <p class="mt-3 text-2xl font-semibold text-[#f7f1e6]"><?= price($article['prix']) ?></p>
+                <p class="mt-3 line-clamp-2 max-w-[52ch] text-[#e3d5bf]"><?= e($article['description']) ?></p>
+                <a href="<?= e(url('/article/' . $article['id'])) ?>" class="btn pointer-events-auto mt-6 border border-white/30 text-[#f7f1e6] hover:bg-white/10">Voir la fiche<span class="icon text-lg">arrow_forward</span></a>
+            </div>
+        <?php endforeach; ?>
+
+        <div data-step="<?= $tourUnits - 1 + 0.1 ?>:<?= $tourUnits + 1 ?>" class="pointer-events-none absolute inset-x-0 bottom-20 px-6 opacity-0 sm:bottom-24 sm:px-16">
+            <p class="font-mono text-xs uppercase tracking-[0.3em] text-[#e9b98a]">Sur mesure</p>
+            <h2 class="mt-4 max-w-[16ch] text-5xl font-semibold tracking-tight text-[#f7f1e6] sm:text-7xl">Et la vôtre ?</h2>
+            <p class="mt-4 max-w-[46ch] text-lg text-[#e3d5bf]">Une dimension, une essence, un meuble de famille à restaurer : parlons-en.</p>
+            <div class="pointer-events-auto mt-8 flex flex-wrap gap-3">
+                <a href="<?= e(route('creations')) ?>" class="btn bg-[#d08b52] text-[#1c140e] hover:bg-[#e09c63]">Filtrer nos créations</a>
+                <a href="<?= e(route('contact')) ?>" class="btn border border-white/30 text-[#f7f1e6] hover:bg-white/10">Parler de votre projet</a>
+            </div>
+        </div>
+
+        <div data-fade class="pointer-events-none absolute inset-0 bg-bg opacity-0"></div>
+        <div data-tour-loader class="absolute inset-0 z-20 flex flex-col items-center justify-center gap-6 bg-[#1a120c] text-[#f7f1e6] transition-opacity duration-700" role="status">
+            <span class="icon animate-spin text-5xl text-[#d08b52] [animation-duration:2.4s]">carpenter</span>
+            <p class="font-serif text-3xl font-semibold">L'Atelier du Gier</p>
+            <div class="h-0.5 w-56 overflow-hidden rounded-full bg-white/10">
+                <div data-tour-loader-bar class="h-full origin-left scale-x-0 bg-[#d08b52] transition-transform duration-300"></div>
+            </div>
+            <p class="font-mono text-xs uppercase tracking-[0.25em] text-[#cdb99b]">Préparation de l'atelier…</p>
+        </div>
+        <div class="absolute inset-x-0 bottom-0 h-0.5 bg-white/10">
+            <div data-progress class="h-full origin-left scale-x-0 bg-[#d08b52]"></div>
+        </div>
+    </div>
+</section>
+<script type="module" src="<?= e(asset('js/workshop.js')) ?>"></script>
+<script type="module" src="<?= e(asset('js/gallery.js')) ?>"></script>
+
+<?php /* Présentation et valeurs : affichées dans la visite 3D ; ces sections ne servent que sans JavaScript, sans WebGL ou avec « réduire les animations ». */ ?>
+<section data-tour-fallback class="grid gap-10 px-4 pt-14 pb-12 sm:px-8 sm:pt-20 lg:grid-cols-[1.2fr_1fr] lg:items-center">
+    <div>
+        <p class="flex items-center gap-2 font-mono text-xs uppercase tracking-wide text-accent"><span class="status-dot"></span>Ébénisterie · Rive-de-Gier, Loire</p>
+        <h1 class="mt-5 animate-[fade-up_0.6s_ease-out] text-4xl font-semibold tracking-tight sm:text-6xl">
+            Le bois du Pilat,<br><span class="text-accent">façonné à la main.</span>
+        </h1>
+        <p class="mt-6 max-w-[52ch] text-lg text-muted">Dans notre atelier de la vallée du Gier, nous dessinons et fabriquons des meubles, des luminaires et des objets en bois massif, pièce par pièce, comme on le fait dans la Loire depuis des générations.</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+            <a href="<?= e(route('creations')) ?>" class="btn btn-primary">Voir nos créations</a>
+            <a href="<?= e(route('contact')) ?>" class="btn btn-ghost">Parler de votre projet</a>
+        </div>
+    </div>
+    <div class="card overflow-hidden">
+        <div data-model="table" data-seed="42" data-model-interactive role="img" aria-label="Modèle 3D d'une table basse en noyer" class="relative aspect-[4/3] w-full cursor-grab overflow-hidden bg-raised active:cursor-grabbing">
+            <span data-model-loader class="absolute inset-0 flex-col items-center justify-center gap-3 text-faint" aria-hidden="true">
+                <span class="absolute inset-0 animate-[shimmer_1.6s_linear_infinite] bg-[linear-gradient(110deg,transparent_30%,var(--surface)_50%,transparent_70%)] bg-[length:200%_100%]"></span>
+                <span class="icon relative animate-spin text-4xl text-accent [animation-duration:2.4s]">carpenter</span>
+                <span class="relative font-mono text-xs uppercase tracking-[0.2em]">Façonnage…</span>
+            </span>
+            <img src="<?= e(asset('img/articles/table.svg')) ?>" alt="Table basse en noyer fabriquée à l'atelier" class="absolute inset-0 h-full w-full object-cover">
+        </div>
+        <p class="border-t border-line px-5 py-3 text-sm text-muted">Chêne, hêtre, noyer et châtaignier : des essences de la région, séchées lentement.</p>
+    </div>
+</section>
+
+<section data-tour-fallback class="border-t border-line px-4 py-14 sm:px-8">
+    <h2 class="text-3xl font-semibold tracking-tight">Notre façon de travailler</h2>
+    <div class="mt-8 grid gap-4 md:grid-cols-3">
+        <div data-reveal class="card p-6">
+            <span class="icon text-3xl text-accent">forest</span>
+            <h3 class="mt-4 text-xl font-semibold">Des bois d'ici</h3>
+            <p class="mt-2 text-sm text-muted">Nos essences viennent des forêts du Pilat et du Forez, achetées à des scieries locales qui replantent ce qu'elles coupent.</p>
+        </div>
+        <div data-reveal class="card p-6">
+            <span class="icon text-3xl text-accent">handyman</span>
+            <h3 class="mt-4 text-xl font-semibold">Fait main, assemblé pour durer</h3>
+            <p class="mt-2 text-sm text-muted">Tenons, mortaises et queues-d'aronde : des assemblages traditionnels, sans vis apparente, pour des meubles qui se transmettent.</p>
+        </div>
+        <div data-reveal class="card p-6">
+            <span class="icon text-3xl text-accent">straighten</span>
+            <h3 class="mt-4 text-xl font-semibold">Sur mesure et restauration</h3>
+            <p class="mt-2 text-sm text-muted">Une dimension particulière, une essence préférée, un meuble de famille à remettre en état ? Nous adaptons chaque pièce à votre intérieur.</p>
         </div>
     </div>
 </section>
 
-<section class="px-2 pb-14 sm:px-8">
-    <div data-console class="card overflow-hidden shadow-2xl shadow-accent/10">
-        <div class="flex items-center gap-3 border-b border-line px-4 py-3 font-mono text-sm">
-            <span>minecraft-survie</span>
-            <span class="text-faint max-sm:hidden">· Paris · :25565</span>
-            <span class="ml-auto flex items-center gap-2 text-ok"><span class="status-dot animate-pulse"></span>en ligne</span>
-        </div>
-        <div class="grid grid-cols-3 border-b border-line font-mono text-sm">
-            <p class="border-r border-line px-4 py-3"><span class="block text-xs text-faint">cpu</span><span data-stat="9-22">14</span> %</p>
-            <p class="border-r border-line px-4 py-3"><span class="block text-xs text-faint">mémoire</span>1,2 / 4 Go</p>
-            <p class="px-4 py-3"><span class="block text-xs text-faint">joueurs</span><span data-stat="10-14">12</span> / 20</p>
-        </div>
-        <div class="space-y-1 bg-neutral-950 px-4 py-4 font-mono text-sm text-neutral-400">
-            <p data-line><span class="text-neutral-600">[08:12:01]</span> <span data-text>Démarrage du serveur Minecraft 1.21</span></p>
-            <p data-line><span class="text-neutral-600">[08:12:03]</span> <span data-text>Chargement du monde "survie"</span></p>
-            <p data-line><span class="text-neutral-600">[08:12:06]</span> <span data-text>Serveur prêt en 3,1 s</span></p>
-            <p data-line><span class="text-neutral-600">[08:12:40]</span> <span data-text>Alex a rejoint la partie</span></p>
-            <p data-line><span class="text-neutral-600">[08:14:02]</span> <span data-text>Sauvegarde automatique terminée</span></p>
-            <p class="text-neutral-100"><span class="text-blue-400">&gt;</span> <span class="animate-pulse">_</span></p>
-        </div>
+<section class="border-t border-line px-4 py-14 sm:px-8">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+        <h2 class="text-3xl font-semibold tracking-tight">Nos dernières créations</h2>
+        <a href="<?= e(route('creations')) ?>" class="link text-sm text-muted">Toutes nos créations</a>
     </div>
-</section>
-
-<section class="flex flex-wrap border-t border-line font-mono text-sm">
-    <p class="flex items-center gap-2 border-r border-line px-4 py-3 sm:px-8"><span class="text-faint">jeux</span><span data-count="<?= (int) $gameCount ?>"><?= (int) $gameCount ?></span></p>
-    <p class="flex items-center gap-2 border-r border-line px-4 py-3 sm:px-8"><span class="text-faint">datacenters</span><span data-count="<?= (int) $datacenterCount ?>"><?= (int) $datacenterCount ?></span></p>
-    <p class="flex items-center gap-2 border-r border-line px-4 py-3 sm:px-8"><span class="text-faint">en stock</span><span data-count="<?= (int) $stockCount ?>"><?= (int) $stockCount ?></span></p>
-    <?php if ($minPrice !== null): ?>
-        <p class="flex items-center gap-2 px-4 py-3 sm:px-8"><span class="text-faint">dès</span><?= price($minPrice) ?><span class="text-faint">/ mois</span></p>
+    <?php if ($latestArticles === []): ?>
+        <p class="mt-8 text-muted">De nouvelles pièces sortent bientôt de l'atelier.</p>
+    <?php else: ?>
+        <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <?php foreach ($latestArticles as $article): ?>
+                @include('partials.article-card')
+            <?php endforeach; ?>
+        </div>
     <?php endif; ?>
 </section>
 
-<section class="overflow-hidden border-t border-line [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]" aria-label="Jeux disponibles">
-    <ul class="flex w-max animate-[marquee_40s_linear_infinite] hover:[animation-play-state:paused] motion-reduce:animate-none">
-        <?php foreach ([false, true] as $isCopy): ?>
-            <?php foreach ($servers as $server): ?>
-                <li class="w-56 shrink-0 border-r border-line" <?= $isCopy ? 'aria-hidden="true"' : '' ?>>
-                    <a href="<?= e(url('/servers/' . $server['id'])) ?>" class="group flex flex-col gap-8 p-5 transition-colors hover:bg-raised" <?= $isCopy ? 'tabindex="-1"' : '' ?>>
-                        <span class="icon text-2xl text-faint transition-colors group-hover:text-accent"><?= e($server['icon']) ?></span>
-                        <span>
-                            <span class="block truncate text-sm"><?= e($server['game']) ?></span>
-                            <span class="font-mono text-xs text-faint">:<?= (int) $server['port'] ?></span>
-                        </span>
-                    </a>
-                </li>
-            <?php endforeach; ?>
-        <?php endforeach; ?>
-    </ul>
-</section>
-
-<section data-reveal class="grid border-t border-line lg:grid-cols-[5fr_7fr]">
-    <div class="flex flex-col p-6 sm:p-8 lg:py-16">
-        <p class="flex items-center gap-2 font-mono text-xs text-violet"><span class="status-dot"></span>isolation</p>
-        <h2 class="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">Voisins bruyants,<br><span class="text-faint">sous contrôle.</span></h2>
-        <p class="mt-5 max-w-[46ch] text-muted">Chaque serveur tourne dans son propre conteneur, avec un quota de processeur et de mémoire. Quand la fête bat son plein chez l'un, il est freiné à sa limite : ses voisins gardent toute leur puissance.</p>
-        <p class="mt-auto pt-8 font-mono text-xs text-faint">Cliquez sur une maison pour y déplacer la fête.</p>
-    </div>
-    <figure data-street class="border-t border-line lg:border-t-0 lg:border-l">
-        <canvas data-street-canvas width="224" height="156" role="img" aria-label="Trois maisons représentent trois serveurs. La fête passe de l'une à l'autre et seule la maison qui la reçoit atteint son quota de processeur." class="block h-auto w-full cursor-pointer [image-rendering:pixelated]"></canvas>
-        <ul class="grid grid-cols-3 divide-x divide-line border-t border-line font-mono text-xs">
-            <?php foreach ([['minecraft-survie', 200], ['rust-hardcore', 400], ['valheim-viking', 200]] as $index => [$name, $limit]): ?>
-                <li data-meter data-limit="<?= $limit ?>" class="min-w-0 p-3 sm:p-4">
-                    <p class="flex items-baseline justify-between gap-2">
-                        <button type="button" data-house="<?= $index ?>" class="cursor-pointer truncate text-fg transition-colors hover:text-accent"><?= $name ?></button>
-                        <span data-state class="shrink-0 text-faint max-sm:hidden">au repos</span>
-                    </p>
-                    <canvas data-spark width="72" height="16" class="mt-3 block h-8 w-full [image-rendering:pixelated]"></canvas>
-                    <p class="mt-2 text-faint"><span data-pct class="text-muted">5</span> % <span class="max-sm:hidden">sur <?= $limit ?> %</span></p>
-                </li>
-            <?php endforeach; ?>
+<section class="grid gap-8 border-t border-line px-4 py-14 sm:px-8 lg:grid-cols-[1fr_1.4fr]">
+    <div>
+        <h2 class="text-3xl font-semibold tracking-tight">Une question, un projet ?</h2>
+        <p class="mt-4 text-muted">Laissez-nous un message, nous vous répondons sous 48 h. Vous pouvez aussi passer à l'atelier : nous aimons montrer les pièces en cours.</p>
+        <ul class="mt-6 space-y-3 text-sm text-muted">
+            <li class="flex items-center gap-3"><span class="icon text-xl text-accent">location_on</span>Rive-de-Gier (42800), vallée du Gier</li>
+            <li class="flex items-center gap-3"><span class="icon text-xl text-accent">schedule</span>Mardi – vendredi 9 h – 18 h, samedi 9 h – 12 h</li>
         </ul>
-    </figure>
-</section>
-
-<section data-reveal class="border-t border-line">
-    <div class="flex items-baseline justify-between gap-4 px-4 py-6 sm:px-8">
-        <h2>Serveurs populaires</h2>
-        <a href="<?= e(url('/servers')) ?>" class="link text-sm text-muted">Tout le catalogue</a>
     </div>
-    <div class="grid gap-4 px-4 pb-10 sm:grid-cols-2 sm:px-8 lg:grid-cols-3">
-        <?php foreach (array_slice($servers, 0, 3) as $server): ?>
-            @include('partials.server-card')
-        <?php endforeach; ?>
+    <div class="card p-6 sm:p-8">
+        @include('partials.contact-form')
     </div>
 </section>
-
-<section data-reveal class="grid gap-px border-t border-line bg-line sm:grid-cols-2">
-    <div class="bg-bg p-6 sm:p-8">
-        <p class="flex items-center gap-2 font-mono text-xs text-ok"><span class="status-dot"></span>europe</p>
-        <h3 class="mt-4 text-2xl font-semibold tracking-tight">Hébergé en Europe,<br><span class="text-faint">au plus près de vous.</span></h3>
-        <p class="mt-3 text-muted">Paris, Francfort, Londres ou Amsterdam : choisissez le datacenter le plus proche de vos joueurs.</p>
-    </div>
-    <div class="bg-bg p-6 sm:p-8">
-        <p class="flex items-center gap-2 font-mono text-xs text-accent"><span class="status-dot"></span>sauvegardes</p>
-        <h3 class="mt-4 text-2xl font-semibold tracking-tight">Sauvegardes<br><span class="text-faint">automatiques.</span></h3>
-        <p class="mt-3 text-muted">Une sauvegarde quotidienne de votre monde, gardée en sécurité dans un autre datacenter.</p>
-    </div>
-    <div class="bg-bg p-6 sm:p-8">
-        <p class="flex items-center gap-2 font-mono text-xs text-violet"><span class="status-dot"></span>sécurité</p>
-        <h3 class="mt-4 text-2xl font-semibold tracking-tight">Compte protégé<br><span class="text-faint">à chaque étape.</span></h3>
-        <p class="mt-3 text-muted">Adresse e-mail vérifiée, double authentification par code et réinitialisation sécurisée du mot de passe.</p>
-    </div>
-    <div class="bg-bg p-6 sm:p-8">
-        <p class="flex items-center gap-2 font-mono text-xs text-warn"><span class="status-dot"></span>sans engagement</p>
-        <h3 class="mt-4 text-2xl font-semibold tracking-tight">Résiliable<br><span class="text-faint">à tout moment.</span></h3>
-        <p class="mt-3 text-muted">Louez de 1 à 12 mois et résiliez en un clic depuis votre espace client.</p>
-    </div>
-</section>
-
-<section data-reveal class="border-t border-line px-4 py-14 sm:px-8">
-    <h2 class="text-3xl font-semibold tracking-tight sm:text-4xl">Trois étapes<br><span class="text-faint">pour jouer.</span></h2>
-    <ol class="mt-10 grid gap-8 sm:grid-cols-3">
-        <li class="grid grid-cols-[2rem_1fr] gap-x-3">
-            <span class="font-mono text-sm text-faint">01</span>
-            <div>
-                <p class="font-medium">Créez votre compte</p>
-                <p class="mt-1 text-sm text-muted">Un e-mail, un mot de passe et un code de confirmation.</p>
-            </div>
-        </li>
-        <li class="grid grid-cols-[2rem_1fr] gap-x-3">
-            <span class="font-mono text-sm text-faint">02</span>
-            <div>
-                <p class="font-medium">Choisissez un serveur</p>
-                <p class="mt-1 text-sm text-muted">Votre jeu, votre datacenter et la durée de location.</p>
-            </div>
-        </li>
-        <li class="grid grid-cols-[2rem_1fr] gap-x-3">
-            <span class="font-mono text-sm text-faint">03</span>
-            <div>
-                <p class="font-medium">Invitez vos amis</p>
-                <p class="mt-1 text-sm text-muted">Partagez l'adresse affichée dans votre espace et lancez la partie.</p>
-            </div>
-        </li>
-    </ol>
-</section>
-
-<section id="faq" data-reveal class="scroll-mt-20 border-t border-line px-4 py-14 sm:px-8">
-    <h2 class="text-3xl font-semibold tracking-tight sm:text-4xl">Questions<br><span class="text-faint">fréquentes.</span></h2>
-    <div class="mt-8 divide-y divide-line border-y border-line">
-        <?php foreach ([
-            ['Combien de temps pour avoir mon serveur ?', 'Le serveur vous est réservé dès la validation de la location. Son adresse de connexion apparaît aussitôt dans votre espace client.'],
-            ['Comment mes amis rejoignent-ils le serveur ?', 'Ouvrez le détail de votre location : l\'adresse et le port y sont affichés, avec un bouton pour les copier.'],
-            ['Puis-je résilier quand je veux ?', 'Oui. Depuis « Mon espace », ouvrez la location et cliquez sur « Résilier la location ». Le serveur est libéré immédiatement.'],
-            ['Comment sécuriser mon compte ?', 'Activez la double authentification dans votre profil : un code à 6 chiffres vous sera envoyé par e-mail à chaque connexion.'],
-        ] as [$question, $answer]): ?>
-            <details class="group py-4">
-                <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium [&::-webkit-details-marker]:hidden">
-                    <?= e($question) ?>
-                    <span class="icon text-faint transition-transform group-open:rotate-45">add</span>
-                </summary>
-                <p class="mt-3 max-w-[70ch] animate-[fade-up_0.3s_ease-out] text-muted"><?= e($answer) ?></p>
-            </details>
-        <?php endforeach; ?>
-    </div>
-</section>
-
-<section data-reveal class="relative overflow-hidden border-t border-line bg-[radial-gradient(ellipse_at_bottom,rgba(61,123,253,0.18),transparent_60%)] px-4 py-24 text-center sm:px-8 sm:py-32">
-    <h2 class="mx-auto max-w-[16ch] text-4xl font-semibold tracking-tight sm:text-6xl">Lancez votre serveur <span class="text-accent">avec Spawnly.</span></h2>
-    <p class="mx-auto mt-6 max-w-[46ch] text-lg text-muted">Sans engagement, prêt en quelques minutes, résiliable depuis votre espace client.</p>
-    <div class="mt-9 flex flex-wrap justify-center gap-3">
-        <a href="<?= e(url('/servers')) ?>" class="btn btn-primary">Voir les serveurs</a>
-        <a href="<?= e(url('/register')) ?>" class="btn btn-ghost">Créer un compte</a>
-    </div>
-</section>
-
-<script type="module" src="<?= e(url('/assets/js/home.js')) ?>"></script>
 @endsection

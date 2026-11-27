@@ -135,7 +135,7 @@ final class AuthController
 
         Auth::login($user);
 
-        json(['redirect' => '/rentals']);
+        json(['redirect' => $this->homeFor($user)]);
     }
 
     public function verify(): Response
@@ -156,12 +156,12 @@ final class AuthController
 
         if ($pending['purpose'] === VerificationPurpose::Register) {
             User::markVerified($user['id']);
-            Mail::send($user['email'], $user['name'], 'Bienvenue sur Spawnly', 'welcome', ['name' => $user['name']]);
+            Mail::send($user['email'], $user['name'], "Bienvenue à L'Atelier du Gier", 'welcome', ['name' => $user['name']]);
         }
 
         Auth::login($user);
 
-        json(['redirect' => '/rentals']);
+        json(['redirect' => $this->homeFor($user)]);
     }
 
     public function resend(): Response
@@ -235,6 +235,12 @@ final class AuthController
         Auth::logout();
 
         json(['redirect' => '/']);
+    }
+
+    // Après connexion : le panel pour un administrateur, le profil pour les autres comptes.
+    private function homeFor(array $user): string
+    {
+        return $user['role'] === 'admin' ? '/admin' : '/profile';
     }
 
     private function startVerification(array $user, VerificationPurpose $purpose): void

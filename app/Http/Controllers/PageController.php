@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Facades\Auth;
-use App\Models\Server;
+use App\Models\Article;
+use App\Models\Category;
 use Core\Request;
 use Core\Response;
 
@@ -17,39 +17,46 @@ final class PageController
 
     public function home(): Response
     {
-        $servers = Server::all();
-
         return view('home', [
             'title' => 'Accueil',
-            'servers' => $servers,
-            'gameCount' => count(array_unique(array_column($servers, 'game'))),
-            'datacenterCount' => count(array_unique(array_column($servers, 'datacenter'))),
-            'stockCount' => array_sum(array_map(fn (array $server) => max(0, $server['available']), $servers)),
-            'minPrice' => $servers === [] ? null : min(array_column($servers, 'price_per_month')),
+            'latestArticles' => Article::latest(3),
+            // Toutes les créations disponibles, présentées une à une dans la visite 3D de l'atelier.
+            'showcase' => Article::search(null, '', 'recent'),
         ]);
     }
 
-    public function servers(): Response
+    // Filtre, recherche et tri arrivent dans l'URL (formulaire GET) : la page reste partageable et marche sans JavaScript.
+    public function creations(): Response
     {
-        return view('servers.index', [
-            'title' => 'Serveurs',
-            'servers' => Server::all(),
+        $categoryId = (int) $this->request->query('categorie', 0);
+        $query = trim((string) $this->request->query('recherche', ''));
+        $sort = (string) $this->request->query('tri', 'recent');
+
+        return view('creations.index', [
+            'title' => 'Nos créations',
+            'articles' => Article::search($categoryId > 0 ? $categoryId : null, $query, $sort),
+            'categories' => Category::all(),
+            'filters' => ['categorie' => $categoryId, 'recherche' => $query, 'tri' => array_key_exists($sort, Article::SORTS) ? $sort : 'recent'],
         ]);
     }
 
-    public function server(string $id): Response
+    public function article(string $id): Response
     {
-        $server = Server::find((int) $id);
+        $article = Article::findAvailable((int) $id);
 
-        if ($server === null) {
+        if ($article === null) {
             return $this->notFound();
         }
 
-        return view('servers.show', [
-            'title' => $server['name'],
-            'server' => $server,
-            'loggedIn' => Auth::check(),
+        return view('creations.show', [
+            'title' => $article['nom'],
+            'article' => $article,
         ]);
+    }
+
+    public function contact(): Response
+    {
+        return view('contact', ['title' => 'Contact']);
     }
 
     public function legalNotice(): Response

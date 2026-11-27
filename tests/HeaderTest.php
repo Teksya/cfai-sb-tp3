@@ -72,6 +72,6 @@ return [
     },
 
     "l'API envoie aussi les en-têtes" => function () {
-        assertSame('nosniff', responseHeader((new Browser())->get('/api/servers'), 'X-Content-Type-Options'));
+        assertSame('nosniff', responseHeader((new Browser())->get('/api/me'), 'X-Content-Type-Options'));
     },
 ];

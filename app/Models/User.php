@@ -30,11 +30,7 @@ final class User
     public static function all(): array
     {
         return DB::connection()->query(
-            'SELECT users.id, users.name, users.email, users.role, users.email_verified_at, users.created_at, COUNT(rentals.id) AS rental_count
-             FROM users
-             LEFT JOIN rentals ON rentals.user_id = users.id
-             GROUP BY users.id
-             ORDER BY users.created_at DESC, users.id DESC'
+            'SELECT id, name, email, role, email_verified_at, created_at FROM users ORDER BY created_at DESC, id DESC'
         )->fetchAll();
     }
 

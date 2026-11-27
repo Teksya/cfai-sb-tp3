@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Chaise en hêtre">
+  <rect width="400" height="300" fill="#efe4d2"/>
+  <ellipse cx="200" cy="268" rx="90" ry="8" fill="#d9c7ab"/>
+  <path d="M150 40v220M250 40v220" stroke="#b5773f" stroke-width="12" stroke-linecap="round"/>
+  <path d="M150 60h100M150 90h100M150 120h100" stroke="#c98b4f" stroke-width="10" stroke-linecap="round"/>
+  <rect x="135" y="160" width="130" height="20" rx="6" fill="#9a5b2e"/>
+  <path d="M150 180v80M250 180v80" stroke="#7a4421" stroke-width="12" stroke-linecap="round"/>
+</svg>

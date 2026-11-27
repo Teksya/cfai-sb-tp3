@@ -6,9 +6,9 @@
 $treatments = [
     ['Compte', 'Nom, adresse e-mail, mot de passe haché (Argon2id), date de confirmation de l\'e-mail, choix de la double authentification, date d\'inscription', 'Gérer votre compte et vous connecter', 'Exécution des conditions générales', 'Tant que le compte existe'],
     ['Codes de vérification', 'Code haché, usage, nombre d\'essais, date d\'expiration', 'Confirmer l\'e-mail, la connexion ou un nouveau mot de passe', 'Exécution des conditions générales', 'Utilisable 10 minutes ; supprimé dès qu\'il est utilisé ou remplacé'],
-    ['Locations', 'Offre louée, dates de début, de fin et de résiliation, montant', 'Fournir le service et votre historique', 'Exécution des conditions générales', 'Tant que le compte existe'],
+    ['Messages de contact', 'Nom, adresse e-mail, message, date', 'Répondre à votre demande', 'Intérêt légitime (répondre aux visiteurs)', 'Un an au plus, puis supprimés'],
     ['Tentatives de connexion échouées', 'Empreinte SHA-256 de l\'adresse saisie (jamais l\'adresse en clair), adresse IP, date', 'Bloquer les attaques par essais de mots de passe', 'Intérêt légitime (sécurité)', 'Comptées sur une heure ; effacées quand le bon mot de passe est saisi'],
-    ['Journal des actions sensibles', 'Action (mot de passe changé ou réinitialisé, double authentification, résiliation), adresse IP, date', 'Tracer les opérations sur le compte', 'Intérêt légitime (sécurité)', 'Conservé ; détaché du compte s\'il est supprimé'],
+    ['Journal des actions sensibles', 'Action (mot de passe changé ou réinitialisé, double authentification, actions du panel), adresse IP, date', 'Tracer les opérations sur le compte', 'Intérêt légitime (sécurité)', 'Conservé ; détaché du compte s\'il est supprimé'],
     ['Journal technique', 'Erreurs du site ; sans serveur SMTP réglé, contenu des e-mails non envoyés (adresse, code)', 'Dépanner le site', 'Intérêt légitime (bon fonctionnement)', 'Un fichier par jour sur le poste'],
 ];
 ?>
@@ -21,7 +21,7 @@ $treatments = [
     <div class="max-w-3xl space-y-10">
         <div>
             <h2 class="text-xl font-semibold tracking-tight">Responsable du traitement</h2>
-            <p class="mt-3 leading-relaxed text-muted">Olivier DUTOIT, éditeur de ce projet pédagogique (voir les <a href="<?= e(url('/legal')) ?>" class="link">mentions légales</a>). Contact : par le <a href="https://github.com/Teksya/cfai-tp2-sb-site" class="link">dépôt GitHub du projet</a>.</p>
+            <p class="mt-3 leading-relaxed text-muted">Olivier DUTOIT, éditeur de ce projet pédagogique (voir les <a href="<?= e(url('/legal')) ?>" class="link">mentions légales</a>). Contact : par le <a href="https://github.com/Teksya/cfai-sb-tp3" class="link">dépôt GitHub du projet</a>.</p>
         </div>
 
         <div>

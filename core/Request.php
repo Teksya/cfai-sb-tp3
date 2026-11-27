@@ -47,6 +47,14 @@ final class Request
         return rtrim($path, '/') ?: '/';
     }
 
+    public function query(string $key, mixed $default = null): mixed
+    {
+        $value = $this->query[$key] ?? $default;
+
+        // Un paramètre envoyé en tableau (?tri[]=x) est ignoré : les contrôleurs attendent du texte.
+        return is_array($value) ? $default : $value;
+    }
+
     public function hasQuery(string $key): bool
     {
         return array_key_exists($key, $this->query);

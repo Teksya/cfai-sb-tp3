@@ -12,7 +12,6 @@
                     <th class="px-5 py-3 font-normal">utilisateur</th>
                     <th class="px-5 py-3 font-normal">rôle</th>
                     <th class="px-5 py-3 font-normal">e-mail vérifié</th>
-                    <th class="px-5 py-3 font-normal">locations</th>
                     <th class="px-5 py-3 font-normal">inscrit le</th>
                     <th class="px-5 py-3"></th>
                 </tr>
@@ -32,7 +31,6 @@
                             <?php endif; ?>
                         </td>
                         <td class="px-5 py-4 font-mono text-muted"><?= $user['email_verified_at'] === null ? 'non' : 'oui' ?></td>
-                        <td class="px-5 py-4 font-mono text-muted"><?= (int) $user['rental_count'] ?></td>
                         <td class="px-5 py-4 font-mono text-muted"><?= e(date('d/m/Y', strtotime($user['created_at']))) ?></td>
                         <td class="px-5 py-4">
                             <?php if ($user['id'] === $currentUserId): ?>

@@ -4,9 +4,11 @@
 Options -Indexes
 RewriteEngine On
 
-# HTTPS forcé, sauf sur le poste de développement (WAMP en HTTP).
+# HTTPS forcé, sauf sur le poste de développement et le réseau local (WAMP en HTTP, sans certificat) :
+# localhost, 127.0.0.1 et les adresses privées 10.x, 172.16-31.x et 192.168.x.
 RewriteCond %{HTTPS} off
 RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:[0-9]+)?$
+RewriteCond %{HTTP_HOST} !^(10\.[0-9.]+|172\.(1[6-9]|2[0-9]|3[01])\.[0-9.]+|192\.168\.[0-9.]+)(:[0-9]+)?$
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 
 # Fichiers et dossiers sensibles : 403, même si quelqu'un devine leur chemin.

@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\RentalController;
-use App\Http\Controllers\ServerController;
 use Core\Router;
 
 /** @var Router $router */
 
 // Site public
 $router->get('/', [PageController::class, 'home'])->name('home');
-$router->get('/servers', [PageController::class, 'servers'])->name('servers');
-$router->get('/servers/{id}', [PageController::class, 'server']);
+$router->get('/creations', [PageController::class, 'creations'])->name('creations');
+$router->get('/article/{id}', [PageController::class, 'article']);
+$router->get('/contact', [PageController::class, 'contact'])->name('contact');
 $router->get('/legal', [PageController::class, 'legalNotice'])->name('legal');
 $router->get('/terms', [PageController::class, 'terms'])->name('terms');
 $router->get('/privacy', [PageController::class, 'privacy'])->name('privacy');
@@ -27,12 +27,8 @@ $router->get('/verify', [AuthController::class, 'verifyPage']);
 $router->get('/forgot-password', [AuthController::class, 'forgotPasswordPage'])->name('forgot-password');
 $router->get('/reset-password', [AuthController::class, 'resetPasswordPage']);
 
-// Espace client
-$router->group(['middleware' => 'auth'], function (Router $router): void {
-    $router->get('/rentals', [RentalController::class, 'indexPage'])->name('rentals');
-    $router->get('/rentals/{id}', [RentalController::class, 'showPage']);
-    $router->get('/profile', [ProfileController::class, 'edit'])->name('profile');
-});
+// Espace personnel
+$router->get('/profile', [ProfileController::class, 'edit'])->name('profile')->middleware('auth');
 
 // Panel d'administration
 $router->group(['prefix' => '/admin', 'middleware' => ['auth', 'admin']], function (Router $router): void {
@@ -53,17 +49,12 @@ $router->group(['prefix' => '/api'], function (Router $router): void {
     $router->post('/auth/forgot-password', [AuthController::class, 'forgotPassword']);
     $router->post('/auth/reset-password', [AuthController::class, 'resetPassword']);
     $router->post('/auth/logout', [AuthController::class, 'logout']);
-    $router->get('/servers', [ServerController::class, 'index']);
-    $router->get('/servers/{id}', [ServerController::class, 'show']);
+    $router->post('/contact', [ContactController::class, 'store']);
 
     $router->group(['middleware' => 'auth'], function (Router $router): void {
         $router->post('/profile', [ProfileController::class, 'update']);
         $router->post('/profile/password', [ProfileController::class, 'password']);
         $router->post('/profile/two-factor', [ProfileController::class, 'twoFactor']);
-        $router->get('/rentals', [RentalController::class, 'index']);
-        $router->post('/rentals', [RentalController::class, 'store']);
-        $router->get('/rentals/{id}', [RentalController::class, 'show']);
-        $router->post('/rentals/{id}/cancel', [RentalController::class, 'cancel']);
     });
 
     $router->group(['prefix' => '/admin', 'middleware' => ['auth', 'admin']], function (Router $router): void {

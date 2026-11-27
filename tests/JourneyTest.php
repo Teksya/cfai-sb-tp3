@@ -24,30 +24,16 @@ function auditActions(int $userId): array
 }
 
 return [
-    'inscription, vérification, location puis résiliation' => function () {
+    'inscription, vérification puis accès au profil' => function () {
         $browser = new Browser();
         $email = 'parcours@example.test';
 
         assertSame(['redirect' => '/verify'], $browser->json('/api/auth/register', ['name' => 'Parcours', 'email' => $email, 'password' => TEST_PASSWORD])['json']);
-        assertSame('/login', $browser->get('/rentals')['location'], "Pas connecté tant que l'e-mail n'est pas vérifié.");
+        assertSame('/login', $browser->get('/profile')['location'], "Pas connecté tant que l'e-mail n'est pas vérifié.");
         assertSame(422, $browser->json('/api/auth/verify', ['code' => '000000'])['status']);
-        assertSame(['redirect' => '/rentals'], $browser->json('/api/auth/verify', ['code' => knownCode($email, 'register')])['json']);
+        assertSame(['redirect' => '/profile'], $browser->json('/api/auth/verify', ['code' => knownCode($email, 'register')])['json']);
         assertTrue(User::findByEmail($email)['email_verified_at'] !== null, 'E-mail marqué vérifié.');
-
-        $rentalId = $browser->json('/api/rentals', ['server_id' => 3, 'months' => 1])['json']['rental']['id'];
-        assertSame(200, $browser->get("/rentals/{$rentalId}")['status']);
-        assertSame(['redirect' => "/rentals/{$rentalId}"], $browser->json("/api/rentals/{$rentalId}/cancel")['json']);
-        assertSame(409, $browser->json("/api/rentals/{$rentalId}/cancel")['status'], 'Une location résiliée ne peut pas l\'être deux fois.');
-        assertSame(['rental_cancelled'], auditActions(User::findByEmail($email)['id']));
-    },
-
-    "la location d'un autre utilisateur est introuvable" => function () {
-        $owner = loggedIn(createUser());
-        $rentalId = $owner->json('/api/rentals', ['server_id' => 1, 'months' => 1])['json']['rental']['id'];
-        $stranger = loggedIn(createUser());
-
-        assertSame(404, $stranger->get("/rentals/{$rentalId}")['status']);
-        assertSame(404, $stranger->json("/api/rentals/{$rentalId}/cancel")['status']);
+        assertSame(200, $browser->get('/profile')['status']);
     },
 
     'mot de passe oublié puis connexion avec le nouveau' => function () {
@@ -59,7 +45,7 @@ return [
         assertSame(['redirect' => '/login?reset=1'], $browser->json('/api/auth/reset-password', ['code' => knownCode($user['email'], 'reset_password'), 'password' => 'nouveau-mot-de-passe'])['json']);
 
         assertSame(401, (new Browser())->json('/api/auth/login', ['email' => $user['email'], 'password' => TEST_PASSWORD])['status']);
-        assertSame(['redirect' => '/rentals'], (new Browser())->json('/api/auth/login', ['email' => $user['email'], 'password' => 'nouveau-mot-de-passe'])['json']);
+        assertSame(['redirect' => '/profile'], (new Browser())->json('/api/auth/login', ['email' => $user['email'], 'password' => 'nouveau-mot-de-passe'])['json']);
         assertSame(['password_reset'], auditActions($user['id']));
     },
 
@@ -80,13 +66,13 @@ return [
 
         $second = new Browser();
         assertSame(['redirect' => '/verify'], $second->json('/api/auth/login', ['email' => $user['email'], 'password' => TEST_PASSWORD])['json']);
-        assertSame('/login', $second->get('/rentals')['location'], 'Pas connecté avant le code.');
+        assertSame('/login', $second->get('/profile')['location'], 'Pas connecté avant le code.');
         assertTrue(str_contains($second->get('/verify')['body'], 'double authentification'), 'La page /verify doit annoncer la double authentification.');
-        assertSame(['redirect' => '/rentals'], $second->json('/api/auth/verify', ['code' => knownCode($user['email'], 'login')])['json']);
+        assertSame(['redirect' => '/profile'], $second->json('/api/auth/verify', ['code' => knownCode($user['email'], 'login')])['json']);
 
         $second->json('/api/profile/two-factor', ['password' => TEST_PASSWORD, 'enabled' => '0']);
         assertSame(['two_factor_enabled', 'two_factor_disabled'], auditActions($user['id']));
-        assertSame(['redirect' => '/rentals'], (new Browser())->json('/api/auth/login', ['email' => $user['email'], 'password' => TEST_PASSWORD])['json']);
+        assertSame(['redirect' => '/profile'], (new Browser())->json('/api/auth/login', ['email' => $user['email'], 'password' => TEST_PASSWORD])['json']);
     },
 
     'un code est invalidé après 5 essais erronés' => function () {

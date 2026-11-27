@@ -15,7 +15,7 @@ final class RedirectIfAuthenticated
     public function handle(Request $request, Closure $next): Response
     {
         if (Auth::check()) {
-            redirect('/rentals');
+            redirect('/profile');
         }
 
         return $next($request);

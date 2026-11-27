@@ -40,6 +40,12 @@ document.querySelectorAll('[data-api-form]').forEach((form) => {
             form.querySelectorAll('input[type="password"]').forEach((input) => {
                 input.value = '';
             });
+
+            // Message de contact envoyé : le formulaire repart à vide, prêt pour un autre message.
+            if ('resetOnSuccess' in form.dataset) {
+                form.reset();
+                form.querySelectorAll('textarea').forEach((textarea) => textarea.dispatchEvent(new Event('input')));
+            }
         } catch (exception) {
             showMessage(error, exception.message);
         }
@@ -59,6 +65,17 @@ document.querySelectorAll('[data-auth-tab]').forEach((tab) => {
     });
 });
 
+// Compteur de caractères sous les zones de texte limitées (message de contact).
+document.querySelectorAll('[data-char-count]').forEach((counter) => {
+    const textarea = counter.parentElement.querySelector('textarea');
+    const update = () => {
+        counter.textContent = `${textarea.value.length} / ${textarea.maxLength}`;
+    };
+
+    textarea.addEventListener('input', update);
+    update();
+});
+
 const revealObserver = new IntersectionObserver((entries) => {
     entries.filter((entry) => entry.isIntersecting).forEach(({ target }) => {
         target.classList.add('is-visible');
@@ -73,22 +90,3 @@ document.querySelector('[data-theme-toggle]').addEventListener('click', () => {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem('theme', theme);
 });
-
-document.querySelectorAll('[data-copy]').forEach((button) => {
-    button.addEventListener('click', async () => {
-        await navigator.clipboard.writeText(button.dataset.copy);
-        button.querySelector('[data-copy-label]').textContent = 'Copié';
-    });
-});
-
-const searchInput = document.querySelector('[data-search-input]');
-
-if (searchInput) {
-    searchInput.addEventListener('input', () => {
-        const query = searchInput.value.trim().toLowerCase();
-
-        document.querySelectorAll('[data-server-card]').forEach((card) => {
-            card.classList.toggle('hidden', !card.dataset.search.includes(query));
-        });
-    });
-}

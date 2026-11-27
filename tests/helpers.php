@@ -51,7 +51,7 @@ function loggedIn(array $user): Browser
 {
     $browser = new Browser();
     $response = $browser->json('/api/auth/login', ['email' => $user['email'], 'password' => TEST_PASSWORD]);
-    assertSame(['redirect' => '/rentals'], $response['json'], 'Connexion de test impossible.');
+    assertSame(['redirect' => $user['role'] === 'admin' ? '/admin' : '/profile'], $response['json'], 'Connexion de test impossible.');
 
     return $browser;
 }

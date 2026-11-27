@@ -13,14 +13,14 @@ return [
         assertTrue(str_contains($body, 'action="/api/auth/register" method="post"'), "Le formulaire d'inscription doit avoir une action.");
     },
 
-    'une connexion sans JavaScript redirige vers l\'espace client' => function () {
+    'une connexion sans JavaScript redirige vers le profil' => function () {
         $user = createUser();
         $browser = new Browser();
         $response = $browser->form('/api/auth/login', ['email' => $user['email'], 'password' => TEST_PASSWORD], TEST_URL . '/login');
 
         assertSame(303, $response['status']);
-        assertSame('/rentals', $response['location']);
-        assertSame(200, $browser->get('/rentals')['status']);
+        assertSame('/profile', $response['location']);
+        assertSame(200, $browser->get('/profile')['status']);
     },
 
     'une erreur sans JavaScript est affichée une seule fois sur la page du formulaire' => function () {
@@ -45,21 +45,20 @@ return [
         assertSame(1, substr_count($page, 'Profil mis à jour.'), 'Le message ne doit apparaître que sous le formulaire concerné.');
     },
 
-    'une location et une résiliation fonctionnent sans JavaScript' => function () {
-        $browser = loggedIn(createUser());
+    'le formulaire de contact fonctionne sans JavaScript' => function () {
+        $browser = new Browser();
+        $response = $browser->form('/api/contact', ['name' => 'Camille', 'email' => 'camille@example.test', 'message' => 'Bonjour, je voudrais un devis.'], TEST_URL . '/contact');
 
-        assertSame('/rentals', $browser->form('/api/rentals', ['server_id' => 1, 'months' => 2], TEST_URL . '/servers/1')['location']);
-        $rentalId = (int) DB::connection()->query('SELECT id FROM rentals')->fetchColumn();
-
-        assertSame("/rentals/{$rentalId}", $browser->form("/api/rentals/{$rentalId}/cancel", [], TEST_URL . "/rentals/{$rentalId}")['location']);
-        assertSame('cancelled', DB::connection()->query('SELECT status FROM rentals')->fetchColumn());
+        assertSame('/contact', $response['location']);
+        assertSame(1, (int) DB::connection()->query('SELECT COUNT(*) FROM messages')->fetchColumn());
+        assertTrue(str_contains($browser->get('/contact')['body'], 'votre message a bien été envoyé'), 'Le message de succès doit s\'afficher.');
     },
 
     'la déconnexion fonctionne sans JavaScript' => function () {
         $browser = loggedIn(createUser());
 
         assertSame('/', $browser->form('/api/auth/logout')['location']);
-        assertSame('/login', $browser->get('/rentals')['location']);
+        assertSame('/login', $browser->get('/profile')['location']);
     },
 
     "le Referer ne permet pas de rediriger hors du site" => function () {

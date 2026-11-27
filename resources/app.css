@@ -8,6 +8,7 @@
 
 @theme {
     --font-sans: "Mona Sans", system-ui, sans-serif;
+    --font-serif: "Fraunces", Georgia, serif;
     --font-mono: "JetBrains Mono", ui-monospace, monospace;
     --color-bg: var(--bg);
     --color-surface: var(--surface);
@@ -18,10 +19,20 @@
     --color-muted: var(--muted);
     --color-faint: var(--faint);
     --color-accent: var(--accent);
+    --color-on-accent: var(--on-accent);
     --color-ok: var(--ok);
     --color-warn: var(--warn);
     --color-danger: var(--danger);
     --color-violet: var(--violet);
+}
+
+/* Titres en serif : la touche « atelier » de la charte, le texte courant reste en sans-serif. */
+@layer base {
+    h1,
+    h2,
+    h3 {
+        font-family: var(--font-serif);
+    }
 }
 
 @layer components {
@@ -29,7 +40,7 @@
         @apply inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition-colors;
     }
     .btn-primary {
-        @apply bg-accent text-white hover:bg-accent/85;
+        @apply bg-accent text-on-accent hover:bg-accent/85;
     }
     .btn-ghost {
         @apply border border-line-strong text-fg hover:bg-raised;
@@ -69,43 +80,65 @@
     }
 }
 
+/* Charte de L'Atelier du Gier : crème et bois clair le jour, noyer sombre la nuit. */
 :root {
-    color-scheme: dark;
-    --bg: #0a0a0a;
-    --surface: #111111;
-    --raised: #191919;
-    --line: #222222;
-    --line-strong: #303030;
-    --fg: #f5f5f5;
-    --muted: #a3a3a3;
-    --faint: #6b6b6b;
-    --accent: #3d7bfd;
-    --ok: #34d399;
-    --warn: #f5a524;
-    --danger: #fb7185;
-    --violet: #a78bfa;
-}
-
-:root[data-theme="light"] {
     color-scheme: light;
-    --bg: #fafafa;
-    --surface: #ffffff;
-    --raised: #f4f4f5;
-    --line: #e5e5e5;
-    --line-strong: #d4d4d4;
-    --fg: #0a0a0a;
-    --muted: #525252;
-    --faint: #8a8a8a;
-    --accent: #2563eb;
-    --ok: #059669;
-    --warn: #d97706;
-    --danger: #e11d48;
-    --violet: #7c3aed;
+    --bg: #f7f1e6;
+    --surface: #fffaf2;
+    --raised: #efe5d5;
+    --line: #e3d5bf;
+    --line-strong: #cdb99b;
+    --fg: #2b1d12;
+    --muted: #6b5644;
+    --faint: #9a836c;
+    --accent: #9a5b2e;
+    --on-accent: #fffaf2;
+    --ok: #3d7a4b;
+    --warn: #b7791f;
+    --danger: #b83a3a;
+    --violet: #6b7d3a;
 }
 
-@keyframes marquee {
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #1c140e;
+    --surface: #241a12;
+    --raised: #2f2318;
+    --line: #3a2c20;
+    --line-strong: #4d3b2b;
+    --fg: #f3eadc;
+    --muted: #c4ae93;
+    --faint: #8f7962;
+    --accent: #d08b52;
+    --on-accent: #1c140e;
+    --ok: #7fbf8f;
+    --warn: #e0a64a;
+    --danger: #e57373;
+    --violet: #a8b86a;
+}
+
+/* Modèles 3D : animation de chargement pendant leur construction, puis le modèle est dessiné par-dessus.
+   Sans JavaScript ou sans WebGL ([data-fallback]), l'image ou l'icône de secours reste visible. */
+[data-model-loader] {
+    display: none;
+}
+
+.js [data-model]:not([data-ready], [data-fallback]) > [data-model-loader] {
+    display: flex;
+}
+
+.js [data-model]:not([data-ready], [data-fallback]) > :not([data-model-loader]),
+[data-model][data-ready] > * {
+    visibility: hidden;
+}
+
+@keyframes shimmer {
+    from {
+        background-position: 200% 0;
+    }
+
     to {
-        transform: translateX(-50%);
+        background-position: -200% 0;
     }
 }
 

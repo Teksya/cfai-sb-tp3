@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Coupe en olivier">
+  <rect width="400" height="300" fill="#efe4d2"/>
+  <ellipse cx="200" cy="232" rx="110" ry="10" fill="#d9c7ab"/>
+  <path d="M90 130h220c0 60-50 95-110 95S90 190 90 130z" fill="#b5803f"/>
+  <ellipse cx="200" cy="130" rx="110" ry="22" fill="#7a5a2a"/>
+  <path d="M120 160c40 18 120 18 160 0M140 190c30 12 90 12 120 0" stroke="#8f6330" stroke-width="3" fill="none" opacity=".7"/>
+</svg>

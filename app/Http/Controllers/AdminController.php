@@ -7,7 +7,6 @@ namespace App\Http\Controllers;
 use App\Facades\Auth;
 use App\Facades\Mail;
 use App\Models\AuditLog;
-use App\Models\Rental;
 use App\Models\Setting;
 use App\Models\User;
 use Core\Request;
@@ -104,11 +103,6 @@ final class AdminController
             json(['error' => 'Vous ne pouvez pas supprimer votre propre compte.'], 422);
         }
 
-        // Les locations servent de trace des paiements : on ne les supprime pas avec le compte.
-        if (Rental::forUser($user['id']) !== []) {
-            json(['error' => 'Ce compte a des locations : il ne peut pas être supprimé.'], 422);
-        }
-
         User::delete($user['id']);
         AuditLog::record($admin['id'], 'user_deleted', $user['email']);
 
@@ -140,7 +134,7 @@ final class AdminController
             json(['error' => 'Adresse e-mail invalide.'], 422);
         }
 
-        if (Mail::send($email, $email, 'E-mail de test Spawnly', 'test')) {
+        if (Mail::send($email, $email, "E-mail de test L'Atelier du Gier", 'test')) {
             json(['message' => "E-mail de test envoyé à {$email}."]);
         }
 

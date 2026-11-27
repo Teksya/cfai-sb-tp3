@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Lampe en merisier">
+  <rect width="400" height="300" fill="#efe4d2"/>
+  <circle cx="200" cy="110" r="90" fill="#f6d9a0" opacity=".45"/>
+  <path d="M150 60h100l30 80H120z" fill="#e9dcc3" stroke="#c8b393" stroke-width="3"/>
+  <path d="M200 140v100" stroke="#8b4a2b" stroke-width="14" stroke-linecap="round"/>
+  <ellipse cx="200" cy="180" rx="14" ry="8" fill="#a65a35"/>
+  <ellipse cx="200" cy="250" rx="55" ry="12" fill="#7a4421"/>
+</svg>

@@ -30,6 +30,7 @@ Keep It Simple, Stupid. La solution la plus simple qui fonctionne est la bonne. 
 
 5. **Pas de nouvelle dépendance sans accord**
    - Aucune librairie, framework ou CDN ajouté sans validation préalable.
+   - Seule dépendance validée : **Three.js r170** (licence MIT), copiée dans `public/assets/vendor/three/` et servie par le site (la CSP interdit les CDN de scripts).
 
 6. **Pas de code mort**
    - Aucun `var_dump`, `print_r`, `die`, `console.log` de debug laissé.
@@ -46,7 +47,7 @@ Keep It Simple, Stupid. La solution la plus simple qui fonctionne est la bonne. 
 
 ## Langue
 
-- Code (variables, fonctions, fichiers, tables SQL) : anglais.
+- Code (variables, fonctions, fichiers, tables SQL) : anglais. **Exception imposée par l'énoncé du TP 3** : les colonnes de `categories`, `articles` et `messages` sont en français (`nom`, `categorie_id`, `prix`, `disponible`, `date_creation`, `lu`, `date_envoi`), à l'identique du schéma de l'énoncé ; les clés PHP lues dans ces tables suivent ces noms (`$article['nom']`, `categorie_nom` pour la jointure).
 - Commits, documentation, textes du site : français.
 
 ## Commits
@@ -72,9 +73,9 @@ Toute nouvelle fonctionnalité respecte ce modèle ; ne pas introduire d'autre o
 
 - **Requête** : `.htaccess` racine → `public/index.php` → `bootstrap/app.php` (chargement des classes, `Application`, providers) → `App\Http\Kernel` (middleware globaux) → `Core\Router` (middleware de la route) → contrôleur → `Response`.
 - `core/` : noyau sans dépendance. `Application` (hérite de `Container`), `Container` (singletons, injection par réflexion), `Facade`, `Request`, `Response`, `Route`, `Router` (groupes, middleware, alias, noms), `View` (`@extends`, `@section`/`@endsection`, `@yield`, `@include`), `HttpResponseException` (retour anticipé de `json()`/`redirect()`).
-- `app/Http/Controllers/` : **chaque page et chaque action** passe par un contrôleur (`Page`, `Auth`, `Rental`, `Profile`, `Server`, `Admin`). Le contrôleur lit la `Request` (injectée), appelle les modèles, renvoie `view(...)` ou `json(...)`.
+- `app/Http/Controllers/` : **chaque page et chaque action** passe par un contrôleur (`Page` : accueil, Nos créations, fiche article ; `Contact` ; `Auth` ; `Profile` ; `Admin`). Le contrôleur lit la `Request` (injectée), appelle les modèles, renvoie `view(...)` ou `json(...)`.
 - `app/Http/Middleware/` : `SecurityHeaders`, `HandleExceptions`, `StartSession`, `VerifyCsrfToken`, `CheckForMaintenance` (globaux, dans `Kernel`) ; `auth`, `admin`, `guest` (par route).
-- `app/Models/` : **tout le SQL**, en requêtes préparées. Aucune requête dans une vue ni dans un contrôleur.
+- `app/Models/` : **tout le SQL**, en requêtes préparées. Aucune requête dans une vue ni dans un contrôleur. Catalogue : `Category`, `Article` (catégorie lue par jointure `JOIN categories`, articles indisponibles exclus du site), `Message` (formulaire de contact, colonne `lu`). Données d'essai de l'énoncé : 4 catégories (Meuble, Luminaire, Objet, Décoration) et 5 articles.
 - `app/Services/` : logique métier et outils (`Auth`, `Database`, `Mailer`, `Logger`, `Migrator`), accessibles par les façades de `app/Facades/` (`Auth`, `DB`, `Mail`, `Log`).
 - `app/Providers/` : `AppServiceProvider` (services), `RouteServiceProvider` (charge `routes/web.php`), `ViewServiceProvider` (données du layout : utilisateur, admin, nonce CSP).
 - `routes/web.php` : **toutes** les routes (site, espace client, panel `/admin`, API `/api`).
@@ -82,8 +83,8 @@ Toute nouvelle fonctionnalité respecte ce modèle ; ne pas introduire d'autre o
 - `storage/` : `database/` (SQLite), `logs/`, `tmp/` (vues compilées). Protégé par `.htaccess`. La purge de `storage/tmp` ne touche jamais `storage/database`.
 - `helpers.php` : `app()`, `env()`, `config()`, `request()`, `view()`, `json()`, `redirect()`, `route()`, `url()`, `asset()`, `e()`, `price()`, `csrfToken()`, `flash()`.
 - `tests/` : `run.php` (lanceur), `helpers.php` (assertions, client HTTP de test), `*Test.php`.
-- Front : `public/assets/js/app.js` (formulaires, API, thème, onglets, apparition au défilement), `home.js` (animations de l'accueil). Tailwind CSS v4 généré à l'avance (`resources/app.css` → `public/assets/css/app.css`, versionné) par `bin\css.bat` avec l'exécutable autonome `bin\tailwindcss.exe` (non versionné) ; relancer `bin\css.bat` après tout ajout de classe. Aucun style en ligne (CSP).
-- Thèmes : sombre et clair (variables CSS + `data-theme` sur `<html>`, choix mémorisé dans `localStorage`). Couleurs et composants (`.btn`, `.card`, `.input`, `.status-dot`…) définis dans `resources/app.css`.
+- Front : `public/assets/js/app.js` (formulaires, API, thème, onglets, apparition au défilement), `workshop.js` (visite 3D de l'accueil pilotée par le scroll : travail du bois puis salle d'exposition des créations disponibles ; masquée sans WebGL ou avec `prefers-reduced-motion`, les sections `[data-tour-fallback]` prennent alors le relais), `gallery.js` (modèles 3D des articles dans les cartes et la fiche, un seul contexte WebGL pour toute la page), `wood.js` (matériaux, modèles de meubles, copeaux), `wood-texture.js` + `wood-worker.js` (textures de bois peintes dans un Web Worker pour ne pas figer la page). Chaque article a un modèle 3D (`articles.model` : table, chaise, buffet, lampe, suspension, coupe, planche, etagere, tabouret) ; l'image (`public/assets/img/articles/`) sert de secours. Tout nouveau type de modèle s'ajoute dans `MODELS` (wood.js) **et** dans la contrainte CHECK, par une nouvelle migration. Tailwind CSS v4 généré à l'avance (`resources/app.css` → `public/assets/css/app.css`, versionné) par `bin\css.bat` avec l'exécutable autonome `bin\tailwindcss.exe` (non versionné) ; relancer `bin\css.bat` après tout ajout de classe. Aucun style en ligne (CSP).
+- Charte de L'Atelier du Gier : bois, terre et crème. Thème crème par défaut et thème « noyer » sombre (variables CSS + `data-theme` sur `<html>`, choix mémorisé dans `localStorage`), titres en Fraunces (serif). Couleurs et composants (`.btn`, `.card`, `.input`, `.status-dot`…) définis dans `resources/app.css`, communs au site vitrine et au panel.
 
 ## Exigences du TP 3 (évalué)
 

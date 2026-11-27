@@ -38,7 +38,7 @@ return [
         failLogin($browser, $user['email'], 5);
         DB::connection()->exec("UPDATE login_attempts SET created_at = datetime(created_at, '-61 seconds')");
 
-        assertSame(['redirect' => '/rentals'], $browser->json('/api/auth/login', ['email' => $user['email'], 'password' => TEST_PASSWORD])['json']);
+        assertSame(['redirect' => '/profile'], $browser->json('/api/auth/login', ['email' => $user['email'], 'password' => TEST_PASSWORD])['json']);
         assertSame(0, (int) DB::connection()->query('SELECT COUNT(*) FROM login_attempts')->fetchColumn(), 'Une connexion réussie efface les échecs du compte.');
     },
 
